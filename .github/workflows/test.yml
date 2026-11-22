@@ -1,0 +1,28 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Rebuild and confirm the committed page is current
+        run: |
+          node build/build.mjs
+          git diff --exit-code index.html paper/index.html
+      - name: Maths, backtest and data tests
+        run: node tests/test-engine.mjs index.html
+      - name: Browser tests
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          node tests/test-ui.mjs index.html /tmp/ui-out

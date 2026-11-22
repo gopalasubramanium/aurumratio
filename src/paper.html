@@ -1,0 +1,170 @@
+<article class="paper" id="paper-body">
+<header>
+<p class="paper-kind">Working paper. Not peer reviewed. Version of {{updated|date}}.</p>
+<h1 id="paper-title">Does the gold-to-equity ratio revert to its mean? A test of a valuation rule on United States data, {{calc.first_year}}–{{calc.last_year}}</h1>
+<p class="paper-author">Gopala Subramanium<br><span>Independent researcher. Correspondence through the project repository.</span></p>
+</header>
+
+<section>
+<h2>Abstract</h2>
+<p>A common rule of thumb says that when gold is expensive relative to shares it should be trimmed, and when it is cheap it should be bought. I wrote that rule down in a precise form: a five-year rolling Z-score of the ratio of gold to an equity total-return index, a gold weight that slides between 5% and 15% of the portfolio, and two macro cross-checks. I then tested it on {{us.tilt.active.n}} months of United States data from open sources. The rule did not work. Acted on one month after each reading, the prescribed tilt returned {{us.tilt.active.bps|d0}} basis points a year relative to a constant 10% holding (Newey–West t = {{us.tilt.active.t|d2}}; p = {{us.simulation.tilt_p_two_sided|d3}} in a simulation that reproduces the monthly averaging in the data; stationary-bootstrap 95% interval {{us.tilt.bootstrap_bps.lo|d0}} to {{us.tilt.bootstrap_bps.hi|d0}}). The loss is concentrated in the first half of the sample ({{us.tilt.first_half.bps|d0}} basis points a year, t = {{us.tilt.first_half.t|d2}}). In the second half the result is {{us.tilt.second_half.bps|d0}} basis points (t = {{us.tilt.second_half.t|d2}}), which cannot be told apart from zero. A high Z-score was followed by gold outperforming equities, the opposite of what the rule assumes, but that slope is not statistically reliable once overlapping forecast windows are allowed for (simulated p = {{us.simulation.slope_p_two_sided|d2}}). In no period did the rule earn a dependable profit. Two parts of the framework fare better: a total-return index matters a great deal for long-horizon comparisons, and a low equity earnings yield relative to the bond yield was followed by equities lagging bonds, mostly because bonds did well. I report the data, code and every test, including those that did not go the way I expected.</p>
+<p class="paper-keys"><b>Keywords:</b> gold, equities, valuation ratios, mean reversion, time-series momentum, tactical asset allocation. <b>JEL:</b> G11, G12, G17.</p>
+</section>
+
+<section>
+<h2>1. Introduction</h2>
+<p>Charts of gold divided by a share index are a fixture of market commentary. The usual reading is that a high ratio means gold is dear and a low one means it is cheap. The idea is intuitive, it resembles the logic of valuation ratios for equities (Campbell and Shiller 1998), and it has an obvious appeal for anyone deciding how much gold to hold.</p>
+<p>I set out to build a careful version of that idea. The naive ratio has known defects: it uses a price index and so ignores dividends, in some countries it uses a local gold price distorted by import duties, and it compares today with a fixed long-run average although the level of the ratio has shifted across monetary regimes. The version I specified corrects each of these. It uses a total-return index, a gold price rebuilt from the dollar spot price and the exchange rate, and a rolling five-year window. It converts the result into a Z-score and maps the Z-score to a target gold weight.</p>
+<p>The rule's parameters (the window, the tilt, the band and the thresholds) were set in the project's original specification before any backtest was run, and none was tuned afterwards. That specification was not registered publicly, so the reader has my word for the order of events and nothing more. A rule tuned on the data it is tested on will look good by construction; a rule fixed in advance can fail. The design of the test is a different matter. The start of the sample, the horizons, the lags and the ranges in Table 2 were not registered anywhere in advance. I chose them while doing the work, and I report how sensitive the conclusions are to them.</p>
+<p>The literature on gold is large (O'Connor, Lucey, Batten and Baur 2015 survey it), and several of its themes bear on this question: Erb and Harvey (2013) examine whether the real price of gold reverts, Baur and Lucey (2010) and Baur and McDermott (2010) study gold as a hedge and safe haven, and Barsky and Summers (1988) link gold to real interest rates. I have not found a published test of this particular rolling-window ratio rule, with its weights and gates, on a half-century sample with open data and code.</p>
+</section>
+
+<section>
+<h2>2. The rule under test</h2>
+<p>Let G be the dollar gold price per troy ounce, FX the local-currency price of a dollar, and TRI an equity total-return index. For month t:</p>
+<p class="eq">Clean gold<sub>t</sub> = G<sub>t</sub> × FX<sub>t</sub> ÷ 31.1034768&emsp;(local currency per gram)</p>
+<p class="eq">R<sub>t</sub> = Clean gold<sub>t</sub> ÷ TRI<sub>t</sub></p>
+<p class="eq">Z<sub>t</sub> = (R<sub>t</sub> − μ<sub>t</sub>) ÷ σ<sub>t</sub></p>
+<p>where μ<sub>t</sub> and σ<sub>t</sub> are the mean and sample standard deviation of R over the sixty months ending at t. The target gold weight is</p>
+<p class="eq">W<sub>t</sub> = max(5%, min(15%, 10% − 2.5% × Z<sub>t</sub>)).</p>
+<p>Two gates sit beside it. Gate 1 reads the ten-year real yield and treats a level above 2.25% as a headwind for gold. Gate 2 computes the equity earnings yield minus the ten-year government bond yield and treats a spread below −3 percentage points as a sign that equities are expensive. A seven-branch decision table combines Z and the gates into instructions such as "trim gold to the floor" or "accumulate". Z is unaffected by the units of G, FX or TRI.</p>
+<p>The rule embeds three testable claims. <b>H1:</b> a high Z is followed by gold underperforming equities. <b>H2:</b> following W earns more than holding 10% throughout. <b>H3:</b> the gates identify periods that are worse for gold (Gate 1) or for equities relative to bonds (Gate 2).</p>
+</section>
+
+<section>
+<h2>3. Data</h2>
+<p>Gold is the World Bank's monthly average price in dollars per troy ounce. Equities are Robert Shiller's S&amp;P Composite series: price, dividends, earnings, the consumer price index and the ten-year Treasury yield (Shiller 2015). Both were taken from public GitHub repositories that republish them under the Open Data Commons Public Domain Dedication and License, and the equity file is extended there with monthly-average prices from FRED. The sample runs from {{us.sample.0|ym}} to {{us.sample.1|ym}}. I start in 1968 because the two-tier gold market set up in March of that year created a free-market price separate from the official one. The first sixty-month Z-score is {{us.first_signal|ym}}.</p>
+<p>Total return is built in the standard way from Shiller's data: each month's return is (P<sub>t</sub> + D<sub>t</sub>/12) ÷ P<sub>t−1</sub>. Four limits:</p>
+<ul>
+<li>Prices on both sides are monthly averages of daily values, not month-end closes. A reading for month t is known only when the month is over, but the change from one monthly average to the next starts to accrue half-way through month t, and averaging itself induces positive autocorrelation in measured returns (Working 1960). To keep the two apart, every test acts one full month after the reading: the weight from month t is first applied to the return from month t+1 to t+2, and forecast windows start at month t+1. This leaves {{us.tilt.active.n}} months of returns.</li>
+<li>Until August 1971 the free-market gold price moved in a narrow range, so the earliest five-year windows straddle the end of dollar convertibility. Section 5.5 repeats the test with the data starting in September 1971 and in January 1975. The source records the monthly average to the nearest dollar throughout.</li>
+<li>The republished copy of Shiller's dividend, earnings and yield series used here stops in June 2023, although Shiller's own file runs later. From then on the price index comes from FRED and I carry the last dividend forward at 5% a year. Dividends add about 1.3% a year to total return in those months, so the assumption has little room to matter, but it is an assumption. Tests of the gates stop where the earnings and yield data stop. Shiller's earnings and price-index figures are interpolated and are published with a delay, so the gate tests use information slightly earlier than an investor would have had it.</li>
+<li>Inflation-indexed Treasury securities were first issued in 1997 and a ten-year constant-maturity yield is published only from 2003. For Gate 1 I use the ten-year yield minus trailing twelve-month inflation, which is a backward-looking stand-in for a real yield.</li>
+</ul>
+<p>No test result in this paper was entered by hand. One script assembles the dataset from the two source files and a second runs every test.</p>
+</section>
+
+<section>
+<h2>4. Method</h2>
+<p><b>Predictive regressions.</b> For horizons k of 1, 12, 36 and 60 months I regress the log return of gold minus the log return of equities, over the k months that begin one month after the reading, on Z<sub>t</sub>. Overlapping horizons make the errors serially correlated, so standard errors are Newey and West (1987) with k lags. With long overlaps these t-statistics reject too often (Hodrick 1992), and a persistent regressor biases the slope as well (Stambaugh 1999), so I add two checks: the same regression on one reading a year, which has no overlap, and simulated p-values, described below.</p>
+<p><b>Out-of-sample fit.</b> Following Campbell and Thompson (2008) and Welch and Goyal (2008), I compare twelve-month forecasts from an expanding-window regression with forecasts from the running mean, using at each date only outcomes already realised. Forecasts begin in {{us.oos_12m.first_forecast|ym}}.</p>
+<p><b>The tilt.</b> The return to following the rule, relative to a constant 10%, is (W<sub>t</sub> − 10%) × (gold return − equity return) over the month from t+1 to t+2. I report its annualised mean, a Newey–West t-statistic with twelve lags, and a stationary-bootstrap interval (Politis and Romano 1994) with a mean block of 24 months and 5,000 resamples. Portfolio statistics include a cost of 0.25% of the amount of gold weight changed.</p>
+<p><b>Simulated p-values.</b> I simulate {{us.simulation.runs}} pairs of daily random walks with the same volatility, drift and correlation as gold and equities, average them by month as the data are averaged, and run the same tests on each pair. By construction the rule has no edge in these series. The t-statistic for the tilt behaves as it should there, exceeding 1.96 in {{us.simulation.tilt_reject_at_nominal_5pct|pct1}}% of runs. The t-statistic for the twelve-month regression does not: it exceeds 1.96 in {{us.simulation.slope_reject_at_nominal_5pct|pct1}}% of runs, and its 5% critical value is {{us.simulation.slope_crit_5pct|d2}}. The p-values I quote are the share of simulated runs at least as extreme as the data.</p>
+<p><b>Robustness.</b> I repeat the tilt with windows from three to twenty years and an expanding window, with stronger tilts and wider bands, with later starting dates, and in each half of the sample. Trying many variants invites false discoveries (White 2000; Harvey, Liu and Zhu 2016); here the variants are used to see whether a failure is robust, which is the safe direction.</p>
+<p><b>Persistence.</b> I test the log ratio for a unit root (Dickey and Fuller 1979) and for stationarity (Kwiatkowski, Phillips, Schmidt and Shin 1992), and estimate a first-order autoregression.</p>
+</section>
+
+<section>
+<h2>5. Results</h2>
+<h3>5.1 Any pull back to a level is slow</h3>
+<p>Over the full sample the augmented Dickey–Fuller test does not reject a unit root in the log ratio (statistic {{us.stationarity.adf_const.stat|d2}}, p = {{us.stationarity.adf_const.p|d2}} with a constant; p = {{us.stationarity.adf_trend.p|d2}} with a trend), and the KPSS test rejects stationarity (statistic {{us.stationarity.kpss.stat|d2}}, p at or below {{us.stationarity.kpss.p|d2}}). The verdict depends on where the sample starts: from 1980, close to gold's peak, the Dickey–Fuller test does reject (statistic {{us.stationarity.adf_from_1980.stat|d2}}, p = {{us.stationarity.adf_from_1980.p|d3}}). The autoregressive coefficient is {{us.stationarity.ar1|d4}} with a standard error of {{us.stationarity.ar1_se|d4}}, too close to one to say how fast the ratio reverts, or whether it does. What can be said is that any reversion is slow next to a five-year window.</p>
+<p>The Z-score does not behave like a standard normal variable. Its standard deviation is {{us.z.sd|d2}}, it ranged from {{us.z.min|d2}} to {{us.z.max|s2}}, and it was beyond ±1.5 in {{us.z.share_above_1_5|pct0}}% of months on the high side and {{us.z.share_below_minus_1_5|pct0}}% on the low side, where a normal variable would be there about 7% of the time each way. It was inside the "neutral" band of ±0.5 in {{us.z.share_within_0_5|pct0}}% of months, against 38% for a normal variable. The rule's thresholds were set as if Z were normal.</p>
+
+<h3>5.2 H1: a high Z was not followed by gold lagging</h3>
+<table><caption>Table 1. Log return of gold minus equities over the k months starting one month after the reading, regressed on Z. Newey–West t-statistics. "First half" ends before {{us.split|ym}}.</caption>
+<thead><tr><th rowspan="2">Horizon (months)</th><th colspan="2" class="n">Full sample</th><th colspan="2" class="n">First half</th><th colspan="2" class="n">Second half</th><th rowspan="2" class="n">R² (full)</th></tr><tr><th class="n">Slope</th><th class="n">t</th><th class="n">Slope</th><th class="n">t</th><th class="n">Slope</th><th class="n">t</th></tr></thead>
+<tbody>{{calc.predRows}}</tbody></table>
+<p>H1 requires negative slopes. Every estimate is positive. That is evidence against the rule, but it stops short of showing the opposite. At twelve months the t-statistic is {{us.predictive.12.full.t|d2}}, below the simulated 5% critical value of {{us.simulation.slope_crit_5pct|d2}} (simulated p = {{us.simulation.slope_p_two_sided|d2}}). With one reading a year there are {{us.annual_regressions.n}} observations and no overlap; the slope is positive for all {{us.annual_regressions.starts}} possible starting months, with t-statistics from {{us.annual_regressions.t_min|d2}} to {{us.annual_regressions.t_max|d2}} and a mean of {{us.annual_regressions.t_mean|d2}}. The relationship is weaker in the second half of the sample than in the first.</p>
+<p>Out of sample, the regression forecast beat the running mean at twelve months over the whole forecast period (R² of {{us.oos_12m.r2|d3}}). That is a result of the 1990s. From {{us.split|ym}} the figure is {{us.oos_12m.r2_from_split|d3}}, and from {{us.oos_12m.last_third_from|ym}} it is {{us.oos_12m.r2_last_third|d2}}: worse than the running mean.</p>
+
+<h3>5.3 What followed each kind of reading</h3>
+<table><caption>Table 2. Gold return minus equity return over the following twelve months, by Z-score at the start (percentage points).</caption>
+<thead><tr><th>Z at the start</th><th class="n">Months</th><th class="n">Median</th><th class="n">Mean</th><th class="n">Gold ahead</th></tr></thead>
+<tbody>{{calc.afterRows}}</tbody></table>
+<p>When the rule called gold very cheap (Z below −1.5), gold went on to lag equities in roughly three cases out of four. When it called gold expensive (Z above +1.5), gold was ahead about half the time. The pattern is closer to a step than a slope: after readings below −0.5 gold usually lagged, and after readings above that it was level or ahead. These are overlapping windows from two long gold cycles and should be read as description.</p>
+
+<h3>5.4 H2: the tilt did not pay</h3>
+<p>Following the prescribed weight, one month after each reading, returned {{us.tilt.active.bps|d1}} basis points a year relative to a constant 10% in gold (t = {{us.tilt.active.t|d2}}, simulated p = {{us.simulation.tilt_p_two_sided|d3}}). The bootstrap interval is {{us.tilt.bootstrap_bps.lo|d1}} to {{us.tilt.bootstrap_bps.hi|d1}} basis points, and {{us.tilt.bootstrap_bps.positive}} of {{us.tilt.bootstrap_bps.reps}} resamples were positive. Acting in the same month as the reading gives {{us.tilt.no_lag.bps|d1}} (t = {{us.tilt.no_lag.t|d2}}), which flatters the case against the rule because of the averaging overlap; waiting two months gives {{us.tilt.lag2.bps|d1}} (t = {{us.tilt.lag2.t|d2}}). Turnover is low, about {{us.tilt.turnover_pct_per_year|d1}}% of the portfolio a year, so costs are not the explanation. One reading of the full seven-branch decision table, tested where the gate data allow, returned {{us.engine.active.bps|d1}} basis points (t = {{us.engine.active.t|d2}}).</p>
+<p>The loss is not spread evenly. In the first half of the sample the tilt returned {{us.tilt.first_half.bps|d1}} basis points a year (t = {{us.tilt.first_half.t|d2}}). In the second half, from {{us.split|ym}}, it returned {{us.tilt.second_half.bps|d1}} (t = {{us.tilt.second_half.t|d2}}; bootstrap interval {{us.tilt.second_half_bootstrap.lo|d1}} to {{us.tilt.second_half_bootstrap.hi|s1}}), and from {{us.tilt.last_third_from|ym}} it returned {{us.tilt.last_third.bps|d1}} (t = {{us.tilt.last_third.t|d2}}). Over the last quarter-century the rule made no detectable difference.</p>
+<table><caption>Table 3. The tilt by decade. "Gold minus equities" is the average annual return difference; "Tilt" is the annual return to the rule relative to a constant 10%, in basis points.</caption>
+<thead><tr><th>Period</th><th class="n">Gold minus equities (% a year)</th><th class="n">Average Z</th><th class="n">Tilt (bp a year)</th></tr></thead>
+<tbody>{{calc.decadeRows}}</tbody></table>
+<p>The table shows the mechanism. In the decades when gold was winning, the average Z was high and the rule was underweight. In the decades when gold was losing, the average Z was low and the rule was overweight. The rule was on the wrong side in {{calc.decades_negative}} of {{calc.decades}} periods. The exception is the most recent one.</p>
+<table><caption>Table 4. Portfolios from {{us.first_signal|ym}} to {{us.sample.1|ym}}, after trading costs.</caption>
+<thead><tr><th>Portfolio</th><th class="n">Return (% a year)</th><th class="n">Volatility (%)</th><th class="n">Return ÷ volatility</th><th class="n">Worst drawdown (%)</th></tr></thead>
+<tbody>{{calc.portRows}}</tbody></table>
+<p>A constant 10% in gold went with lower volatility and a smaller drawdown than equities alone, at almost no cost in return, which is the conventional case for a strategic gold holding. Tilting that holding by this rule gave back about {{calc.port_gap|d1}} percentage points a year.</p>
+
+<h3>5.5 Robustness</h3>
+<table><caption>Table 5. The same test at other window lengths.</caption>
+<thead><tr><th>Window</th><th class="n">Tilt (bp a year)</th><th class="n">t</th><th class="n">12-month slope</th><th class="n">t</th></tr></thead>
+<tbody>{{calc.windowRows}}</tbody></table>
+<p>The tilt is negative at every one of the {{calc.windows}} window lengths, and reliably so at {{calc.windows_sig}} of them, the shortest. The loss shrinks as the window lengthens, which is what one would expect if the ratio moves in swings lasting a decade or more: a longer window is slower to bet against them. A stronger tilt or a wider band increased the loss.</p>
+<p>Starting the data later weakens the result without changing its sign. With the series beginning in September 1971, after the dollar's link to gold ended, the tilt returned {{us.later_starts.1971-09.bps|d1}} basis points a year (t = {{us.later_starts.1971-09.t|d2}}). Beginning in January 1975 it returned {{us.later_starts.1975-01.bps|d1}} (t = {{us.later_starts.1975-01.t|d2}}). The years 1973 and 1974, when gold rose sharply while the rule was underweight, account for a large part of the full-sample loss.</p>
+
+<h3>5.6 H3: the gates</h3>
+<p><b>Gate 2.</b> The earnings yield fell more than three points below the bond yield in {{us.gate2.months_below}} months ({{us.gate2.share_below_minus_3|pct1}}% of the sample), grouped in {{us.gate2.episodes}} separate spells. Over the following twelve months equities returned {{us.gate2.equity_minus_bond_12m_when_expensive.mean_pct|abs1}} percentage points less than ten-year bonds on average, against {{us.gate2.equity_minus_bond_12m_otherwise.mean_pct|d1}} points more in other months. A regression of that return difference on the spread has a slope t-statistic of {{us.gate2.regression.t|d2}} and an R² of {{us.gate2.regression.r2|d2}}. Splitting the two legs shows where this comes from: the spread predicts bond returns (t = {{us.gate2.bond_leg.t|d2}}) and not equity returns (t = {{us.gate2.equity_leg.t|d2}}). When bond yields were high relative to earnings yields, bonds went on to do well. The gate pointed the right way for the choice between equities and bonds, on a small number of independent episodes, and comparisons of earnings yields with nominal bond yields have well-known conceptual problems (Asness 2003).</p>
+<p>The branch that combines the two conditions never occurred. Of the {{us.gate2.months_z_above_1_5}} months with Z above +1.5, {{us.gate2.months_z_above_1_5_and_expensive}} also had the spread below −3.</p>
+<p><b>Gate 1.</b> The backward-looking real yield was above 2.25% in {{us.gate1.share_above_2_25|pct0}}% of months. When Z was below −0.5, gold's next twelve-month return averaged {{us.gate1.gold_12m_when_cheap_and_high.mean_pct|d1}}% with the real yield above the threshold and {{us.gate1.gold_12m_when_cheap_and_not_high.mean_pct|d1}}% otherwise. The direction agrees with Barsky and Summers (1988), who tie the price of gold to real interest rates. A regression of gold's return on the real yield is not significant (t = {{us.gate1.regression.t|d2}}). Both figures are below gold's average of {{us.gate1.gold_12m_all.mean_pct|d1}}% over the same months, which is H1 failing again: gold that screened as cheap did poorly either way.</p>
+
+<h3>5.7 Dividends</h3>
+<p>Over the sample the total-return index grew {{us.dividends.tr_over_price|d1}} times as much as the price index, a difference of {{us.dividends.drag_pct_per_year|d1}}% a year. Measured against the price index, the gold ratio ended at {{us.dividends.ratio_change_price_index|d2}} times its starting level. Measured against total return, it ended at {{us.dividends.ratio_change_total_return|d2}} times. Anyone comparing today's gold-to-index ratio with its level decades ago and ignoring dividends is making an error of that size.</p>
+<p>Inside a five-year window the correction matters much less. The Z-scores computed with and without dividends have a correlation of {{us.dividends.z_correlation|d3}} and differ by {{us.dividends.z_mean_abs_gap|d2}} on average. The total-return adjustment is right in principle and important for levels; it does not rescue the rolling rule.</p>
+
+<h3>5.8 A comparison: trend</h3>
+<p>If the ratio moves in long swings, a rule that follows the swing should have done better than one that bets against it. As a check I used a signal adapted from the time-series momentum literature and not fitted here: the sign of the past twelve months' return of gold relative to equities (Moskowitz, Ooi and Pedersen 2012 use each instrument's own excess return), tilting gold to 15% when gold had led and 5% when it had lagged, again acting a month late. It returned {{us.trend_12m.active.bps|s1}} basis points a year (t = {{us.trend_12m.active.t|d2}}). Almost all of that came in the first half of the sample ({{us.trend_12m.first_half.bps|s1}}, t = {{us.trend_12m.first_half.t|d2}}); in the second half it returned {{us.trend_12m.second_half.bps|s1}} (t = {{us.trend_12m.second_half.t|d2}}). I report this to explain the main result. I looked at it after seeing the rule fail, and whatever edge it had is no longer visible.</p>
+</section>
+
+<section>
+<h2>6. Discussion</h2>
+<p>Why does a rule that sounds sensible fail? The ratio of gold to equities is the ratio of two assets with different long-run drivers. Equities compound with earnings. Gold has no cash flow, and its price in terms of equities has moved in long swings associated with inflation, real interest rates and confidence in the monetary system. Those swings lasted ten to twenty years. A five-year window treats the early part of each swing as an extreme and bets against it, then recalibrates just as the swing matures.</p>
+<p>Two published results bear on this. Erb and Harvey (2013) argue that the real price of gold may revert to its mean, but over horizons far longer than any tactical window, and they stress how uncertain that is. Time-series momentum at horizons up to a year is documented across asset classes, including commodities and equity indices (Moskowitz, Ooi and Pedersen 2012). The pattern here fits between the two: persistence at short horizons before 2000, and no detectable reversion at the horizons the rule cares about.</p>
+<p>The two halves of the sample tell slightly different stories, and both matter. Before 2000 the rule lost money to a degree that is hard to put down to chance. Since then it has done nothing measurable in either direction. Neither period offers any support for using it.</p>
+<p>The failure does not make the ratio useless as a description. Knowing that gold buys many more index units than it did five years ago is a fact about recent history. What the evidence does not support is reading that fact as a forecast.</p>
+</section>
+
+<section>
+<h2>7. Limits</h2>
+<ul>
+<li><b>One country.</b> The United States has the longest clean record. Other markets add exchange-rate movements to the gold leg, and the result may differ. The same code is set up to run on official total-return indices for India, the United Kingdom, the euro area, Singapore and the world index as that data is added.</li>
+<li><b>Few cycles.</b> The sample contains three large gold bull markets (the 1970s, 2001 to 2011, and the years since 2022) and one long bear market. Fifty years is a long time, but it is a small number of independent regimes.</li>
+<li><b>Monthly averages.</b> Month-end data would be cleaner. Acting a month late removes the overlap this creates, and the simulated p-values are built on series averaged in the same way.</li>
+<li><b>The early years.</b> Gold was barely floating before late 1971, and 1973–74 contributes a large share of the loss. Later starting dates give smaller, still negative, figures.</li>
+<li><b>Choices made along the way.</b> The rule's parameters were set before the test; the test design was not. The sensitivity tables are there so that a reader can see what depends on those choices.</li>
+<li><b>Gate data.</b> The real-yield series is backward-looking, trailing earnings can be distorted in recessions, and the bond return is approximated from yield changes.</li>
+<li><b>What would change my mind.</b> A negative and reliable slope in Table 1 on month-end data, or a positive tilt in several other markets, would reopen the question.</li>
+</ul>
+</section>
+
+<section>
+<h2>8. Conclusion</h2>
+<p>I wrote down a gold-to-equity valuation rule, tested it on more than fifty years of open data, and found no evidence that it works. Over the full sample the prescribed tilt lost about {{us.tilt.active.bps|absbp2pct}}% a year against holding a constant 10%, with the loss concentrated before 2000. Since then it has made no measurable difference. Readings the rule calls cheap were more often followed by further underperformance than by recovery, though the evidence for that reversal is suggestive, not conclusive. The total-return correction is important for comparing levels across decades, and the equity-spread gate carried some information about equities against bonds. In this sample the tactical rule added nothing to a constant allocation.</p>
+</section>
+
+<section>
+<h2>Data and code</h2>
+<p>Everything needed to reproduce this paper is in the project repository at <a href="https://github.com/gopalasubramanium/aurumratio">github.com/gopalasubramanium/aurumratio</a>: <code>scripts/prepare_us_longrun.py</code> builds the dataset, <code>scripts/study.py</code> runs the tests and writes <code>data/results/us_longrun.json</code>, and the build step copies those numbers into this text. The calculator on the main page recomputes the regression, the table of outcomes and the tilt in the browser, with independent code, and agrees with the figures above.</p>
+<p class="paper-note">This paper is provided for academic and educational purposes only. It is not investment advice. Past relationships do not guarantee future results.</p>
+</section>
+
+<section>
+<h2>References</h2>
+<ul class="refs">
+<li>Asness, C. S. (2003). Fight the Fed model. <i>Journal of Portfolio Management</i>, 30(1), 11–24.</li>
+<li>Barsky, R. B., and Summers, L. H. (1988). Gibson's paradox and the gold standard. <i>Journal of Political Economy</i>, 96(3), 528–550.</li>
+<li>Baur, D. G., and Lucey, B. M. (2010). Is gold a hedge or a safe haven? An analysis of stocks, bonds and gold. <i>The Financial Review</i>, 45(2), 217–229.</li>
+<li>Baur, D. G., and McDermott, T. K. (2010). Is gold a safe haven? International evidence. <i>Journal of Banking &amp; Finance</i>, 34(8), 1886–1898.</li>
+<li>Campbell, J. Y., and Shiller, R. J. (1998). Valuation ratios and the long-run stock market outlook. <i>Journal of Portfolio Management</i>, 24(2), 11–26.</li>
+<li>Campbell, J. Y., and Thompson, S. B. (2008). Predicting excess stock returns out of sample: can anything beat the historical average? <i>Review of Financial Studies</i>, 21(4), 1509–1531.</li>
+<li>Dickey, D. A., and Fuller, W. A. (1979). Distribution of the estimators for autoregressive time series with a unit root. <i>Journal of the American Statistical Association</i>, 74(366), 427–431.</li>
+<li>Erb, C. B., and Harvey, C. R. (2013). The golden dilemma. <i>Financial Analysts Journal</i>, 69(4), 10–42.</li>
+<li>Harvey, C. R., Liu, Y., and Zhu, H. (2016). … and the cross-section of expected returns. <i>Review of Financial Studies</i>, 29(1), 5–68.</li>
+<li>Hodrick, R. J. (1992). Dividend yields and expected stock returns: Alternative procedures for inference and measurement. <i>Review of Financial Studies</i>, 5(3), 357–386.</li>
+<li>Kwiatkowski, D., Phillips, P. C. B., Schmidt, P., and Shin, Y. (1992). Testing the null hypothesis of stationarity against the alternative of a unit root: How sure are we that economic time series have a unit root? <i>Journal of Econometrics</i>, 54(1–3), 159–178.</li>
+<li>Moskowitz, T. J., Ooi, Y. H., and Pedersen, L. H. (2012). Time series momentum. <i>Journal of Financial Economics</i>, 104(2), 228–250.</li>
+<li>Newey, W. K., and West, K. D. (1987). A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix. <i>Econometrica</i>, 55(3), 703–708.</li>
+<li>O'Connor, F. A., Lucey, B. M., Batten, J. A., and Baur, D. G. (2015). The financial economics of gold: a survey. <i>International Review of Financial Analysis</i>, 41, 186–205.</li>
+<li>Politis, D. N., and Romano, J. P. (1994). The stationary bootstrap. <i>Journal of the American Statistical Association</i>, 89(428), 1303–1313.</li>
+<li>Shiller, R. J. (2015). <i>Irrational Exuberance</i> (3rd ed.). Princeton University Press. Data: econ.yale.edu/~shiller/data.htm.</li>
+<li>Stambaugh, R. F. (1999). Predictive regressions. <i>Journal of Financial Economics</i>, 54(3), 375–421.</li>
+<li>Welch, I., and Goyal, A. (2008). A comprehensive look at the empirical performance of equity premium prediction. <i>Review of Financial Studies</i>, 21(4), 1455–1508.</li>
+<li>White, H. (2000). A reality check for data snooping. <i>Econometrica</i>, 68(5), 1097–1126.</li>
+<li>Working, H. (1960). Note on the correlation of first differences of averages in a random chain. <i>Econometrica</i>, 28(4), 916–918.</li>
+<li>World Bank. Commodity Price Data (The Pink Sheet). worldbank.org/en/research/commodity-markets.</li>
+</ul>
+</section>
+<section class="paper-foot" aria-label="Credit and disclaimer">
+<p class="credit">Conceptualized &amp; Published for Public Good by <b>Gopala Subramanium</b>.</p>
+  <p class="disclaimer"><b>Disclaimer — Academic &amp; Educational Purposes Only:</b> This tool, methodology, and all accompanying calculations are provided strictly for academic research, financial literacy, and educational purposes. Nothing on this page constitutes investment, financial, tax, legal, or portfolio management advice, nor an offer, solicitation, or recommendation to buy, sell, or hold any security, ETF, commodity, or asset class in India or any other jurisdiction. Historical relationships, statistical Z-scores, and macro filters do not guarantee future performance. Users are solely responsible for verifying all data inputs and must consult a qualified, regulated financial adviser in their respective jurisdiction before making any investment decision.</p>
+</section>
+</article>

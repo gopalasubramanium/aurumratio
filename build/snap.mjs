@@ -1,0 +1,11 @@
+import { createRequire } from 'node:module'; import path from 'node:path';
+const { chromium } = createRequire('/opt/npm-tools/node_modules/')('playwright');
+const url = 'file://' + path.resolve(process.argv[2]); const out = path.resolve(process.argv[3]);
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const errs = [];
+const shot = async (name, vp, scheme, fn, full) => { const c = await b.newContext({ viewport: vp, deviceScaleFactor: 1.5, colorScheme: scheme }); const p = await c.newPage(); p.on('pageerror', e => errs.push(name + ': ' + e.message)); p.on('console', m => { if (['error', 'warning'].includes(m.type())) errs.push(name + ': ' + m.text()); }); await p.goto(url); await p.waitForSelector('#zOut'); if (fn) await fn(p); await p.screenshot({ path: path.join(out, name), fullPage: !!full }); await c.close(); };
+await shot('v2-top.png', { width: 1280, height: 1500 }, 'light');
+await shot('v2-ev.png', { width: 1280, height: 1250 }, 'light', async p => { await p.evaluate(() => document.getElementById('h-ev').scrollIntoView()); });
+await shot('v2-m.png', { width: 375, height: 2600 }, 'dark');
+await shot('v2-paper.png', { width: 1280, height: 1000 }, 'light', async p => { await p.click('[data-open-paper]'); await p.waitForTimeout(200); });
+await b.close(); console.log(errs.length ? errs.join('\n') : 'no console errors');

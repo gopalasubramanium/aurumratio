@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the working paper."
+title: "Does the gold-to-equity ratio revert to its mean? A test of a valuation rule on United States data"
+type: software
+authors:
+  - family-names: Subramanium
+    given-names: Gopala
+url: "https://gold.eksaar.com/paper/"
+repository-code: "https://github.com/gopalasubramanium/aurumratio"
+license: MIT
+date-released: "2026-11-22"

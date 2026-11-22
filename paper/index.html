@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-k5XcVi+i+oRLNio0B2m1eDjsNpVJmqH31rbB6klG8c8=' 'sha256-oEnjfQDINQ3wBzNZt6uay2UaNjCYe6/VZNkmka8GMtU='; style-src 'unsafe-inline'; img-src data:; connect-src https:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Does the gold-to-equity ratio revert to its mean? Working paper | AurumRatio</title>
+<meta name="description" content="Working paper: a gold-to-equity valuation rule tested on 644 months of US data. It trailed a constant holding, mostly before 1999. Data and code included.">
+<meta name="author" content="Gopala Subramanium">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://gold.eksaar.com/paper/">
+<meta name="citation_title" content="Does the gold-to-equity ratio revert to its mean? A test of a valuation rule on United States data, 1973–2026">
+<meta name="citation_author" content="Subramanium, Gopala">
+<meta name="citation_publication_date" content="2026-11-22">
+<meta name="citation_technical_report_institution" content="AurumRatio working paper">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://gold.eksaar.com/paper/">
+<meta property="og:title" content="Does the gold-to-equity ratio revert to its mean?">
+<meta property="og:description" content="A valuation rule tested on 53 years of United States data. Working paper with data and code.">
+<meta property="og:image" content="https://gold.eksaar.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ScholarlyArticle","headline":"Does the gold-to-equity ratio revert to its mean? A test of a valuation rule on United States data, 1973–2026","author":{"@type":"Person","name":"Gopala Subramanium"},"datePublished":"2026-11-22","dateModified":"2026-11-22","inLanguage":"en","isAccessibleForFree":true,"url":"https://gold.eksaar.com/paper/","mainEntityOfPage":"https://gold.eksaar.com/paper/","publisher":{"@type":"Person","name":"Gopala Subramanium"},"keywords":"gold, equities, valuation ratios, mean reversion, tactical asset allocation","description":"A gold-to-equity valuation rule fixed in advance and tested on 644 months of United States data using openly licensed sources."}</script>
+<script>try{if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+<style>
+/* ----------------------------------------------------------------------
+   AurumRatio — single-file build. No external fonts, scripts or styles.
+   Tokens: slate paper, deep navy ink, muted gold, emerald / crimson status.
+   ---------------------------------------------------------------------- */
+:root{
+  --bg:#f1f3f6; --surface:#ffffff; --surface-2:#f6f7f9; --ink:#0e1f36; --ink-2:#43546b; --ink-3:#66768a;
+  --rule:#d8dee7; --rule-2:#e7ebf1; --navy:#12305a; --gold:#a67c1e; --gold-ink:#7b5a10; --gold-wash:#f5edd9;
+  --emerald:#17694b; --emerald-wash:#dcefe7; --amber:#8a5508; --amber-wash:#f6e8cf; --crimson:#b23a48; --crimson-wash:#f6dde0; --slate-wash:#e3e8ef;
+  --series-r:#2c5fae; --series-mu:#a67c1e; --band:#2c5fae; --band-a1:.09; --band-a2:.11;
+  --focus:#2c5fae; --shadow:0 1px 2px rgba(14,31,54,.06),0 8px 24px -16px rgba(14,31,54,.25);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono","Courier New",monospace;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#0b1322; --surface:#121d30; --surface-2:#17243a; --ink:#e7ecf3; --ink-2:#b4c0d0; --ink-3:#8b9aae;
+  --rule:#27364e; --rule-2:#1e2c43; --navy:#c9d8ee; --gold:#c9a03f; --gold-ink:#dcb863; --gold-wash:#2e2713;
+  --emerald:#4cc79a; --emerald-wash:#12362c; --amber:#e3ad55; --amber-wash:#3a2c12; --crimson:#f0909a; --crimson-wash:#40191f; --slate-wash:#1f2d45;
+  --series-r:#5a8fe2; --series-mu:#b8872a; --band:#5a8fe2; --band-a1:.12; --band-a2:.14;
+  --focus:#8fb4ee; --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -18px rgba(0,0,0,.7);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p,ul,ol,dl,dd,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--series-r)}
+.num,.math,td.n,th.n,input[type=number]{font-family:var(--mono);font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1,"zero" 0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+.print-only{display:none}
+
+/* ribbon */
+.ribbon{background:var(--navy);color:#fff;font-size:13px;line-height:1.4}
+:root[data-theme="dark"] .ribbon{background:#1a2a45;color:var(--ink)}
+.ribbon .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-top:7px;padding-bottom:7px}
+.ribbon button{background:none;border:1px solid rgba(255,255,255,.4);color:inherit;border-radius:999px;padding:2px 10px;font-size:12px;cursor:pointer;flex:none}
+.ribbon button:hover{background:rgba(255,255,255,.12)}
+
+/* header */
+.top{padding:28px 0 18px}
+.top-row{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;justify-content:space-between}
+.brand h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,5vw,42px);line-height:1.05;letter-spacing:-.01em}
+.brand h1 span{color:var(--gold)}
+.brand p{margin-top:8px;max-width:56ch;color:var(--ink-2);font-size:15.5px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.field-top{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink-2)}
+select,.btn,input[type=text],input[type=number],input[type=url],textarea{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;min-height:40px}
+select{padding-right:30px;font-weight:600;min-width:210px}
+.btn{cursor:pointer;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--ink-3)}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+:root[data-theme="dark"] .btn.primary{color:#0b1322}
+.btn.small{min-height:34px;padding:5px 10px;font-size:13px}
+.btn.ghost{background:transparent}
+.prov{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:16px;font-size:13.5px;color:var(--ink-2)}
+.badge{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:4px 11px 4px 9px;font-weight:600;font-size:13px;border:1px solid var(--rule);background:var(--surface);color:var(--ink)}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--gold);flex:none}
+.badge[data-src="live"] i{background:var(--emerald)}
+.badge[data-src="custom"] i{background:var(--series-r)}
+.chip{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12.5px;background:var(--amber-wash);color:var(--amber);font-weight:600}
+details.panel{margin-top:12px;border:1px solid var(--rule);border-radius:10px;background:var(--surface)}
+details.panel>summary{cursor:pointer;padding:10px 14px;font-weight:600;font-size:14px;list-style:none;display:flex;align-items:center;gap:8px}
+details.panel>summary::-webkit-details-marker{display:none}
+details.panel>summary::before{content:"";width:7px;height:7px;border-right:2px solid var(--ink-3);border-bottom:2px solid var(--ink-3);transform:rotate(-45deg);transition:transform .15s;flex:none;margin-right:2px}
+details.panel[open]>summary::before{transform:rotate(45deg)}
+.panel-body{padding:4px 14px 16px;border-top:1px solid var(--rule-2)}
+.src-grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-top:12px}
+.src-grid h2{font-size:14px;margin-bottom:6px;font-family:var(--sans);font-weight:600}
+.src-grid p,.hint{font-size:13px;color:var(--ink-2)}
+.src-grid textarea{width:100%;min-height:104px;font-family:var(--mono);font-size:12.5px;resize:vertical}
+.src-grid input[type=url],.src-grid input[type=text]{width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.status{font-size:13px;margin-top:8px;min-height:1.2em}
+.status.ok{color:var(--emerald)} .status.err{color:var(--crimson)}
+.status ul{margin-top:4px;font-family:var(--mono);font-size:12px;color:var(--ink-2)}
+input[type=file]{font-size:13px;max-width:100%}
+
+/* sections */
+section{padding:26px 0}
+.sec-head{margin-bottom:16px;max-width:70ch}
+.sec-head h2{font-family:var(--serif);font-weight:600;font-size:clamp(22px,3vw,27px);line-height:1.2;letter-spacing:-.005em}
+.sec-head p{color:var(--ink-2);margin-top:5px;font-size:15px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:14px;box-shadow:var(--shadow)}
+.card h3{font-size:13.5px;font-weight:600;color:var(--ink-2)}
+
+/* hero */
+.hero{display:grid;gap:16px;grid-template-columns:1.25fr 1fr 1fr}
+.hero .card{padding:20px 22px 22px;display:flex;flex-direction:column;min-width:0}
+.verdict{font-family:var(--serif);font-weight:600;font-size:clamp(28px,4vw,38px);line-height:1.1;margin-top:10px;letter-spacing:-.01em}
+.verdict-why{margin-top:10px;font-size:16px;color:var(--ink);max-width:44ch}
+.engine-out{margin-top:auto;padding-top:16px;font-size:12.5px;color:var(--ink-2)}
+.engine-out b{display:block;margin-top:3px;font-family:var(--mono);font-weight:600;font-size:12.5px;color:var(--ink);overflow-wrap:anywhere}
+.tone{border-top:4px solid var(--ink-3)}
+.tone[data-tone="trim"]{border-top-color:var(--crimson)}
+.tone[data-tone="pause"]{border-top-color:var(--amber)}
+.tone[data-tone="neutral"]{border-top-color:var(--ink-3)}
+.tone[data-tone="stagger"]{border-top-color:var(--gold)}
+.tone[data-tone="buy"]{border-top-color:var(--emerald)}
+.big{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:clamp(34px,4.6vw,44px);font-weight:600;line-height:1;margin-top:12px;letter-spacing:-.02em}
+.big small{font-size:.55em;font-weight:500;color:var(--ink-2);margin-left:2px;letter-spacing:0}
+.sub{font-size:13.5px;color:var(--ink-2);margin-top:8px}
+
+/* gauge (floor → ceiling) */
+.gauge{margin-top:22px;position:relative;padding-bottom:30px}
+.gauge-track{height:10px;border-radius:999px;background:linear-gradient(90deg,var(--slate-wash),var(--gold-wash));border:1px solid var(--rule);position:relative}
+.gauge-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--gold);opacity:.85}
+.gauge-mark{position:absolute;top:-7px;width:4px;height:24px;border-radius:2px;background:var(--ink);transform:translateX(-2px);box-shadow:0 0 0 2px var(--surface)}
+.gauge-base{position:absolute;top:-3px;width:2px;height:16px;background:var(--ink-3);transform:translateX(-1px)}
+.gauge-lab{position:absolute;top:22px;font-size:12px;color:var(--ink-2);white-space:nowrap;transform:translateX(-50%)}
+.gauge-lab.l{left:0;transform:none}.gauge-lab.r{right:0;left:auto;transform:none}
+.gauge-lab b{font-family:var(--mono);font-weight:600;color:var(--ink)}
+
+/* Z ruler — the page's signature: one scale that turns a Z-score into an action zone */
+.zrow{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:10px}
+.zpill{display:inline-block;font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:600;font-size:22px;border-radius:999px;padding:3px 13px;background:var(--slate-wash);color:var(--ink)}
+.zpill[data-tone="trim"]{background:var(--crimson-wash);color:var(--crimson)}
+.zpill[data-tone="pause"]{background:var(--amber-wash);color:var(--amber)}
+.zpill[data-tone="buy"],.zpill[data-tone="stagger"]{background:var(--emerald-wash);color:var(--emerald)}
+.ruler{margin-top:16px;position:relative;padding:0 0 34px}
+.ruler-track{display:flex;height:12px;border-radius:3px;overflow:hidden;border:1px solid var(--rule)}
+.ruler-track i{display:block;height:100%}
+.ruler-track i:nth-child(1){width:25%;background:var(--series-r);opacity:.5}
+.ruler-track i:nth-child(2){width:16.6667%;background:var(--series-r);opacity:.25}
+.ruler-track i:nth-child(3){width:16.6667%;background:var(--ink-3);opacity:.16}
+.ruler-track i:nth-child(4){width:16.6667%;background:var(--gold);opacity:.3}
+.ruler-track i:nth-child(5){width:25%;background:var(--gold);opacity:.6}
+.ruler-mark{position:absolute;top:-6px;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid var(--ink);transform:translateX(-7px)}
+.ruler-mark::after{content:"";position:absolute;left:-1px;top:-3px;width:2px;height:16px;background:var(--ink)}
+.ruler-tick{position:absolute;top:14px;font-family:var(--mono);font-size:10.5px;color:var(--ink-3);transform:translateX(-50%)}
+.ruler-zone{position:absolute;top:28px;font-size:11px;color:var(--ink-2);transform:translateX(-50%);white-space:nowrap}
+.gates{margin-top:14px;border-top:1px solid var(--rule-2)}
+.gate{display:grid;grid-template-columns:12px 1fr;gap:3px 10px;padding:10px 0 0;font-size:13.5px}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--ink-3)}
+.dot[data-c="green"]{background:var(--emerald)}.dot[data-c="amber"]{background:var(--amber)}.dot[data-c="red"]{background:var(--crimson)}
+.gate b{font-weight:600}.gate span.v{color:var(--ink-2)}
+.gate em{grid-column:2;font-style:normal;color:var(--ink-2);font-size:12.5px}
+
+/* chart */
+.chart-card{padding:18px 18px 14px;position:relative}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--ink-2);margin-bottom:8px}
+.legend>span{display:inline-flex;align-items:center;gap:7px}
+.key-line{width:18px;height:0;border-top:2px solid var(--series-r)}
+.key-line.mu{border-top-color:var(--series-mu)}
+.key-box{width:14px;height:10px;border-radius:2px;background:var(--band);opacity:.32}
+.key-box.outer{opacity:.14}
+.chart{position:relative;outline-offset:4px;touch-action:pan-y}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-family:var(--sans);font-size:11.5px;fill:var(--ink-3)}
+.chart text.dl{fill:var(--ink-2);font-size:11.5px}
+.chart text.dl.strong{fill:var(--ink);font-weight:600}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--rule);border-radius:10px;box-shadow:var(--shadow);padding:9px 11px;font-size:12.5px;min-width:176px;z-index:3;display:none}
+.tip h5{margin:0 0 5px;font-size:12.5px;font-weight:600}
+.tip dl{display:grid;grid-template-columns:auto auto;gap:2px 14px}
+.tip dt{color:var(--ink-2);display:flex;align-items:center;gap:6px}
+.tip dd{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
+.tip dt i{width:10px;border-top:2px solid var(--series-r);display:inline-block}
+.chart-note{font-size:12.5px;color:var(--ink-2);margin-top:8px}
+details.table>summary{cursor:pointer;font-size:13px;color:var(--ink-2);margin-top:10px;width:max-content}
+.tbl-scroll{overflow:auto;max-height:340px;margin-top:8px;border:1px solid var(--rule-2);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{padding:5px 10px;border-bottom:1px solid var(--rule-2);text-align:left;white-space:nowrap}
+th{position:sticky;top:0;background:var(--surface-2);font-weight:600;color:var(--ink-2)}
+td.n,th.n{text-align:right}
+
+/* lab */
+.lab{display:grid;gap:16px;grid-template-columns:1.35fr 1fr;align-items:start}
+.lab .card{padding:20px 22px;min-width:0}
+.lab-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:6px}
+.lab-head h3{font-size:16px;color:var(--ink);font-family:var(--serif);font-weight:600}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 26px}
+.fgroup{grid-column:1/-1;font-size:12.5px;color:var(--ink-3);font-weight:600;margin-top:14px;padding-bottom:4px;border-bottom:1px solid var(--rule-2)}
+.f{padding:9px 0 3px;min-width:0}
+.f label{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--ink-2);align-items:baseline}
+.f label span:first-child{color:var(--ink);font-weight:500}
+.f .ctl{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:10px;align-items:center;margin-top:4px}
+.f input[type=number]{width:100%;min-height:36px;padding:5px 8px;text-align:right;font-size:13.5px}
+.f input[aria-invalid="true"]{border-color:var(--crimson);background:var(--crimson-wash)}
+.f input:disabled{opacity:.55}
+.f .msg{font-size:12px;color:var(--crimson);min-height:0;margin-top:2px}
+.f .src{font-size:11.5px;color:var(--ink-3);margin-top:2px;line-height:1.35}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:transparent;margin:0;padding:0;border:0;min-height:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--rule)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--rule)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--surface);border:2px solid var(--navy);margin-top:-6px;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--surface);border:2px solid var(--navy);cursor:pointer}
+input[type=range]:disabled{opacity:.4}
+.rb-out{margin-top:16px;border-top:1px solid var(--rule-2);padding-top:14px}
+.rb-action{font-family:var(--serif);font-weight:600;font-size:26px;line-height:1.15}
+.rb-action .num{font-size:.92em}
+.rb-out dl{display:grid;grid-template-columns:1fr auto;gap:4px 14px;margin-top:12px;font-size:13.5px}
+.rb-out dt{color:var(--ink-2)} .rb-out dd{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+.rb-out p{font-size:13px;color:var(--ink-2);margin-top:10px}
+
+/* math */
+.math-card{padding:6px 22px 18px}
+.step{display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 14px;padding:16px 0;border-bottom:1px solid var(--rule-2)}
+.step:last-of-type{border-bottom:0}
+.step-n{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--gold);color:var(--gold-ink);font-family:var(--mono);font-weight:600;font-size:13.5px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.step h3{font-size:15.5px;color:var(--ink);font-weight:600}
+.step p.why{font-size:13px;color:var(--ink-2);margin-top:2px}
+.math{margin-top:8px;font-size:13.5px;line-height:1.75;overflow-wrap:anywhere}
+.math .ln{display:block;padding-left:1.4em;text-indent:-1.4em}
+.math .res{font-weight:700;color:var(--ink);background:var(--gold-wash);border-radius:4px;padding:1px 6px}
+.math .dim{color:var(--ink-3)}
+.trace{margin-top:8px;font-size:13px}
+.trace li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:3px 0;color:var(--ink-3)}
+.trace li.hit{color:var(--ink)} .trace li.fired{color:var(--ink);font-weight:600}
+.trace li.fired span{background:var(--gold-wash);border-radius:4px;padding:0 6px}
+.math-foot{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding-top:14px;border-top:1px solid var(--rule-2)}
+.toast{font-size:13px;color:var(--emerald);font-weight:600}
+
+/* methodology */
+.method details{border-bottom:1px solid var(--rule)}
+.method details:first-of-type{border-top:1px solid var(--rule)}
+.method summary{cursor:pointer;padding:14px 4px;font-family:var(--serif);font-weight:600;font-size:18px;list-style:none;display:flex;gap:12px;align-items:baseline}
+.method summary::-webkit-details-marker{display:none}
+.method summary::after{content:"+";margin-left:auto;font-family:var(--mono);color:var(--ink-3);font-weight:400}
+.method details[open] summary::after{content:"−"}
+.versus{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 4px 18px}
+.versus div{border-radius:10px;padding:14px 16px;font-size:14.5px;background:var(--surface);border:1px solid var(--rule)}
+.versus div.ours{border-color:var(--gold);background:var(--gold-wash)}
+.versus h4{font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:5px}
+.versus div.ours h4{color:var(--gold-ink)}
+.prov-list{font-size:13.5px;color:var(--ink-2);padding:0 4px 18px}
+.prov-list li{padding:5px 0;border-bottom:1px dashed var(--rule-2)}
+.prov-list b{color:var(--ink);font-weight:600}
+
+/* footer */
+footer{margin-top:22px;border-top:1px solid var(--rule);background:var(--surface);padding:26px 0 34px}
+.credit{font-family:var(--serif);font-size:18px}
+.disclaimer{margin-top:12px;font-size:13.5px;color:var(--ink-2);max-width:92ch;border-left:3px solid var(--gold);padding-left:14px}
+.disclaimer b{color:var(--ink)}
+.fine{margin-top:12px;font-size:12.5px;color:var(--ink-3);max-width:92ch}
+
+/* self-test panel */
+#selftest{margin:16px 0;padding:16px 18px}
+#selftest h2{font-size:18px;font-family:var(--serif)}
+#selftest .grp{margin-top:12px;font-weight:600;font-size:13.5px}
+#selftest li{font-size:12.5px;font-family:var(--mono);padding:1px 0}
+#selftest li.p::before{content:"PASS  ";color:var(--emerald);font-weight:700}
+#selftest li.f::before{content:"FAIL  ";color:var(--crimson);font-weight:700}
+
+/* responsive */
+@media (max-width:980px){.hero{grid-template-columns:1fr 1fr}.hero .card:first-child{grid-column:1/-1}.lab{grid-template-columns:1fr}}
+@media (max-width:640px){
+  .wrap{padding:0 14px}.hero{grid-template-columns:1fr}.fields{grid-template-columns:1fr}.versus{grid-template-columns:1fr}
+  .controls{width:100%}.field-top{flex:1 1 100%}select{width:100%;min-width:0}.controls .btn{flex:1 1 0;justify-content:center}
+  .hero .card,.lab .card{padding:18px 16px}.math-card{padding:4px 14px 16px}.chart-card{padding:14px 10px 12px}
+  .step{grid-template-columns:28px minmax(0,1fr);gap:0 10px}.step-n{width:26px;height:26px;font-size:12.5px}
+  .ribbon .wrap{align-items:flex-start}.ruler-zone{font-size:10px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* print: a clean audit report */
+@media print{
+  @page{margin:14mm 13mm}
+  :root,:root[data-theme="dark"]{--bg:#fff;--surface:#fff;--surface-2:#f6f7f9;--ink:#0e1f36;--ink-2:#3b4a5f;--ink-3:#5d6c80;--rule:#cfd6e0;--rule-2:#e2e7ee;--navy:#12305a;--gold:#a67c1e;--gold-ink:#7b5a10;--gold-wash:#f5edd9;--emerald:#1b7a57;--emerald-wash:#dcefe7;--amber:#a8690f;--amber-wash:#f6e8cf;--crimson:#b23a48;--crimson-wash:#f6dde0;--slate-wash:#e3e8ef;--series-r:#2c5fae;--series-mu:#a67c1e;--band:#2c5fae;--band-a1:.09;--band-a2:.11;--shadow:none;color-scheme:light}
+  body{font-size:11pt;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .no-print,.ribbon button,.tip,#selftest,.prov{display:none!important}
+  .print-only{display:block}
+  .wrap{max-width:none;padding:0}
+  .ribbon{background:none!important;color:var(--ink)!important;border-bottom:1px solid var(--rule);font-size:9.5pt}
+  .top{padding:10px 0 6px}
+  section{padding:12px 0}
+  .card{box-shadow:none;break-inside:avoid}
+  .hero{grid-template-columns:1fr 1fr;gap:10px}.hero .card:first-child{grid-column:1/-1}
+  .hero .card{padding:12px 14px}.verdict{font-size:22pt}.big{font-size:24pt}
+  .lab{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .step,.versus,.method details,.gate,tr{break-inside:avoid}
+  .sec-head{break-after:avoid}
+  .tbl-scroll{max-height:none;overflow:visible}
+  details.table{display:none}
+  footer{break-inside:avoid;background:none}
+  a{color:inherit;text-decoration:none}
+  .print-inputs{font-size:10pt}.print-inputs td,.print-inputs th{padding:3px 8px;white-space:normal}
+}
+
+/* v2: evidence-first components */
+.lede{font-family:var(--serif);font-size:clamp(19px,2.4vw,23px);line-height:1.35;max-width:38ch;margin-top:10px}
+.lede b{font-weight:600}
+.fact{margin-top:12px;font-size:15px;color:var(--ink);max-width:46ch}
+.fact .num{font-weight:600}
+.caveat{margin-top:auto;padding-top:14px;font-size:12.5px;color:var(--ink-2)}
+.bk{margin-top:14px;display:grid;gap:5px}
+.bk-row{display:grid;grid-template-columns:86px minmax(0,1fr) 62px;gap:8px;align-items:center;font-size:12px;color:var(--ink-2)}
+.bk-row .num{text-align:right;color:var(--ink)}
+.bk-bar{position:relative;height:12px;background:var(--surface-2);border-radius:2px}
+.bk-bar::before{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--rule)}
+.bk-bar i{position:absolute;top:0;bottom:0;background:var(--ink-3);opacity:.55;border-radius:2px}
+.bk-row.now{color:var(--ink);font-weight:600}.bk-row.now .bk-bar i{background:var(--gold);opacity:1}
+.rule-out{margin-top:10px;font-family:var(--mono);font-size:12.5px;font-weight:600;overflow-wrap:anywhere;background:var(--surface-2);border:1px dashed var(--rule);border-radius:8px;padding:8px 10px}
+.record{margin-top:10px;font-size:14.5px}.record.neg b{color:var(--crimson)}.record.pos b{color:var(--emerald)}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.seg button{background:var(--surface);border:0;border-right:1px solid var(--rule);padding:5px 11px;font-size:13px;cursor:pointer;min-height:32px}
+.seg button:last-child{border-right:0}.seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+:root[data-theme="dark"] .seg button[aria-pressed="true"]{color:#0b1322}
+.chart-top{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;margin-bottom:8px}
+.chart-top .legend{margin:0}
+.ev{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:start}
+.ev .card{padding:18px 20px;min-width:0}
+.ev h3{font-size:15.5px;color:var(--ink);font-family:var(--serif);font-weight:600}
+.ev p.sub{margin-top:4px}
+.dec{margin-top:12px;display:grid;gap:6px}
+.dec-row{display:grid;grid-template-columns:84px minmax(0,1fr) 66px;gap:8px;align-items:center;font-size:12.5px;color:var(--ink-2)}
+.dec-row .num{text-align:right;color:var(--ink)}
+.dec-bar{position:relative;height:14px}
+.dec-bar::before{content:"";position:absolute;left:var(--zero);top:-3px;bottom:-3px;width:1px;background:var(--ink-3)}
+.dec-bar i{position:absolute;top:0;bottom:0;border-radius:2px;background:var(--crimson);opacity:.8}
+.dec-bar i.pos{background:var(--emerald)}
+.ev-table{margin-top:14px}.ev-table td,.ev-table th{white-space:normal;padding:7px 10px;font-size:13.5px;vertical-align:top}
+.ev-table td.n{white-space:nowrap}
+.verdict-tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;background:var(--crimson-wash);color:var(--crimson)}
+.verdict-tag.ok{background:var(--emerald-wash);color:var(--emerald)}.verdict-tag.mid{background:var(--amber-wash);color:var(--amber)}
+.paper-cta{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:16px;padding:16px 18px;border:1px solid var(--gold);border-radius:12px;background:var(--gold-wash)}
+.paper-cta p{flex:1 1 280px;font-size:14.5px}
+.claims details,.faq details{border-bottom:1px solid var(--rule)}
+.claims details:first-of-type,.faq details:first-of-type{border-top:1px solid var(--rule)}
+.claims summary,.faq summary{cursor:pointer;padding:14px 4px;font-family:var(--serif);font-weight:600;font-size:18px;list-style:none;display:flex;gap:12px;align-items:baseline}
+.claims summary::-webkit-details-marker,.faq summary::-webkit-details-marker{display:none}
+.claims summary::after,.faq summary::after{content:"+";margin-left:auto;font-family:var(--mono);color:var(--ink-3);font-weight:400}
+.claims details[open] summary::after,.faq details[open] summary::after{content:"−"}
+.claims summary .verdict-tag{font-family:var(--sans);align-self:center}
+.faq p,.claims .body p{padding:0 4px 14px;max-width:74ch;font-size:15px;color:var(--ink)}
+.faq p+p,.claims .body p+p{margin-top:-4px}
+dialog.paper-dlg{width:min(860px,96vw);max-height:92vh;border:1px solid var(--rule);border-radius:14px;padding:0;background:var(--surface);color:var(--ink);box-shadow:0 30px 80px -20px rgba(0,0,0,.5)}
+dialog.paper-dlg::backdrop{background:rgba(8,14,26,.6)}
+.dlg-bar{position:sticky;top:0;display:flex;gap:10px;justify-content:space-between;align-items:center;padding:10px 16px;background:var(--surface-2);border-bottom:1px solid var(--rule);z-index:2;font-size:13.5px}
+.dlg-bar div{display:flex;gap:8px;flex-wrap:wrap}
+.paper{padding:26px clamp(18px,5vw,56px) 40px;font-family:var(--serif);font-size:17px;line-height:1.62}
+.paper h1{font-size:clamp(24px,3.4vw,31px);line-height:1.2;font-weight:600;margin:6px 0 14px}
+.paper h2{font-size:21px;font-weight:600;margin:28px 0 8px}
+.paper h3{font-size:17.5px;font-weight:600;margin:20px 0 6px;font-style:italic}
+.paper p{margin:0 0 12px;max-width:70ch}
+.paper ul{list-style:disc;padding-left:22px;margin:0 0 12px;max-width:68ch}.paper li{margin-bottom:6px}
+.paper-kind,.paper-keys,.paper-note{font-family:var(--sans);font-size:13.5px;color:var(--ink-2)}
+.paper-author{font-size:18px}.paper-author span{font-family:var(--sans);font-size:13.5px;color:var(--ink-2)}
+.paper .eq{font-family:var(--mono);font-size:14.5px;padding:2px 0 2px 22px;margin-bottom:8px}
+.paper table{font-family:var(--sans);font-size:13px;margin:10px 0 16px;border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.paper caption{caption-side:top;text-align:left;font-size:13px;color:var(--ink-2);padding-bottom:6px;font-family:var(--sans)}
+.paper th{position:static;background:none;border-bottom:1px solid var(--ink)}
+.paper td,.paper th{white-space:normal;padding:4px 8px}.paper td.n,.paper th.n{white-space:nowrap;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.paper .refs{list-style:none;padding-left:0;font-size:15px}.paper .refs li{padding-left:24px;text-indent:-24px}
+.paper code{font-family:var(--mono);font-size:.85em}
+.tbl-wrap{overflow-x:auto}
+@media (max-width:980px){.ev{grid-template-columns:1fr}}
+@media (max-width:640px){.paper{font-size:16px}.bk-row{grid-template-columns:78px minmax(0,1fr) 56px}}
+@media print{dialog.paper-dlg{display:none}.ev{grid-template-columns:1fr 1fr}.claims details,.faq details{break-inside:avoid}}
+body.printing-paper>*:not(dialog){display:none!important}
+@media print{body.printing-paper dialog.paper-dlg{display:block;position:static;width:auto;max-height:none;border:0;box-shadow:none}body.printing-paper .dlg-bar{display:none}}
+body:has(dialog[open]){overflow:hidden}
+
+body{background:var(--surface)}.paper{max-width:860px;margin:0 auto}.paper-nav{max-width:860px;margin:0 auto;padding:16px clamp(18px,5vw,56px) 0;font-size:14px;display:flex;gap:16px;flex-wrap:wrap}
+@media print{.paper-nav{display:none}}</style>
+</head>
+<body>
+<nav class="paper-nav" aria-label="Site"><a href="/">AurumRatio calculator</a><a href="https://github.com/gopalasubramanium/aurumratio">Data and code</a><button type="button" id="pp" style="background:none;border:0;padding:0;color:var(--series-r);text-decoration:underline;cursor:pointer;font:inherit">Print or save PDF</button></nav>
+<main><article class="paper" id="paper-body">
+<header>
+<p class="paper-kind">Working paper. Not peer reviewed. Version of 22 November 2026.</p>
+<h1 id="paper-title">Does the gold-to-equity ratio revert to its mean? A test of a valuation rule on United States data, 1973–2026</h1>
+<p class="paper-author">Gopala Subramanium<br><span>Independent researcher. Correspondence through the project repository.</span></p>
+</header>
+
+<section>
+<h2>Abstract</h2>
+<p>A common rule of thumb says that when gold is expensive relative to shares it should be trimmed, and when it is cheap it should be bought. I wrote that rule down in a precise form: a five-year rolling Z-score of the ratio of gold to an equity total-return index, a gold weight that slides between 5% and 15% of the portfolio, and two macro cross-checks. I then tested it on 644 months of United States data from open sources. The rule did not work. Acted on one month after each reading, the prescribed tilt returned −37 basis points a year relative to a constant 10% holding (Newey–West t = −2.60; p = 0.015 in a simulation that reproduces the monthly averaging in the data; stationary-bootstrap 95% interval −64 to −14). The loss is concentrated in the first half of the sample (−60 basis points a year, t = −2.41). In the second half the result is −15 basis points (t = −1.12), which cannot be told apart from zero. A high Z-score was followed by gold outperforming equities, the opposite of what the rule assumes, but that slope is not statistically reliable once overlapping forecast windows are allowed for (simulated p = 0.11). In no period did the rule earn a dependable profit. Two parts of the framework fare better: a total-return index matters a great deal for long-horizon comparisons, and a low equity earnings yield relative to the bond yield was followed by equities lagging bonds, mostly because bonds did well. I report the data, code and every test, including those that did not go the way I expected.</p>
+<p class="paper-keys"><b>Keywords:</b> gold, equities, valuation ratios, mean reversion, time-series momentum, tactical asset allocation. <b>JEL:</b> G11, G12, G17.</p>
+</section>
+
+<section>
+<h2>1. Introduction</h2>
+<p>Charts of gold divided by a share index are a fixture of market commentary. The usual reading is that a high ratio means gold is dear and a low one means it is cheap. The idea is intuitive, it resembles the logic of valuation ratios for equities (Campbell and Shiller 1998), and it has an obvious appeal for anyone deciding how much gold to hold.</p>
+<p>I set out to build a careful version of that idea. The naive ratio has known defects: it uses a price index and so ignores dividends, in some countries it uses a local gold price distorted by import duties, and it compares today with a fixed long-run average although the level of the ratio has shifted across monetary regimes. The version I specified corrects each of these. It uses a total-return index, a gold price rebuilt from the dollar spot price and the exchange rate, and a rolling five-year window. It converts the result into a Z-score and maps the Z-score to a target gold weight.</p>
+<p>The rule's parameters (the window, the tilt, the band and the thresholds) were set in the project's original specification before any backtest was run, and none was tuned afterwards. That specification was not registered publicly, so the reader has my word for the order of events and nothing more. A rule tuned on the data it is tested on will look good by construction; a rule fixed in advance can fail. The design of the test is a different matter. The start of the sample, the horizons, the lags and the ranges in Table 2 were not registered anywhere in advance. I chose them while doing the work, and I report how sensitive the conclusions are to them.</p>
+<p>The literature on gold is large (O'Connor, Lucey, Batten and Baur 2015 survey it), and several of its themes bear on this question: Erb and Harvey (2013) examine whether the real price of gold reverts, Baur and Lucey (2010) and Baur and McDermott (2010) study gold as a hedge and safe haven, and Barsky and Summers (1988) link gold to real interest rates. I have not found a published test of this particular rolling-window ratio rule, with its weights and gates, on a half-century sample with open data and code.</p>
+</section>
+
+<section>
+<h2>2. The rule under test</h2>
+<p>Let G be the dollar gold price per troy ounce, FX the local-currency price of a dollar, and TRI an equity total-return index. For month t:</p>
+<p class="eq">Clean gold<sub>t</sub> = G<sub>t</sub> × FX<sub>t</sub> ÷ 31.1034768&emsp;(local currency per gram)</p>
+<p class="eq">R<sub>t</sub> = Clean gold<sub>t</sub> ÷ TRI<sub>t</sub></p>
+<p class="eq">Z<sub>t</sub> = (R<sub>t</sub> − μ<sub>t</sub>) ÷ σ<sub>t</sub></p>
+<p>where μ<sub>t</sub> and σ<sub>t</sub> are the mean and sample standard deviation of R over the sixty months ending at t. The target gold weight is</p>
+<p class="eq">W<sub>t</sub> = max(5%, min(15%, 10% − 2.5% × Z<sub>t</sub>)).</p>
+<p>Two gates sit beside it. Gate 1 reads the ten-year real yield and treats a level above 2.25% as a headwind for gold. Gate 2 computes the equity earnings yield minus the ten-year government bond yield and treats a spread below −3 percentage points as a sign that equities are expensive. A seven-branch decision table combines Z and the gates into instructions such as "trim gold to the floor" or "accumulate". Z is unaffected by the units of G, FX or TRI.</p>
+<p>The rule embeds three testable claims. <b>H1:</b> a high Z is followed by gold underperforming equities. <b>H2:</b> following W earns more than holding 10% throughout. <b>H3:</b> the gates identify periods that are worse for gold (Gate 1) or for equities relative to bonds (Gate 2).</p>
+</section>
+
+<section>
+<h2>3. Data</h2>
+<p>Gold is the World Bank's monthly average price in dollars per troy ounce. Equities are Robert Shiller's S&amp;P Composite series: price, dividends, earnings, the consumer price index and the ten-year Treasury yield (Shiller 2015). Both were taken from public GitHub repositories that republish them under the Open Data Commons Public Domain Dedication and License, and the equity file is extended there with monthly-average prices from FRED. The sample runs from January 1968 to September 2026. I start in 1968 because the two-tier gold market set up in March of that year created a free-market price separate from the official one. The first sixty-month Z-score is December 1972.</p>
+<p>Total return is built in the standard way from Shiller's data: each month's return is (P<sub>t</sub> + D<sub>t</sub>/12) ÷ P<sub>t−1</sub>. Four limits:</p>
+<ul>
+<li>Prices on both sides are monthly averages of daily values, not month-end closes. A reading for month t is known only when the month is over, but the change from one monthly average to the next starts to accrue half-way through month t, and averaging itself induces positive autocorrelation in measured returns (Working 1960). To keep the two apart, every test acts one full month after the reading: the weight from month t is first applied to the return from month t+1 to t+2, and forecast windows start at month t+1. This leaves 644 months of returns.</li>
+<li>Until August 1971 the free-market gold price moved in a narrow range, so the earliest five-year windows straddle the end of dollar convertibility. Section 5.5 repeats the test with the data starting in September 1971 and in January 1975. The source records the monthly average to the nearest dollar throughout.</li>
+<li>The republished copy of Shiller's dividend, earnings and yield series used here stops in June 2023, although Shiller's own file runs later. From then on the price index comes from FRED and I carry the last dividend forward at 5% a year. Dividends add about 1.3% a year to total return in those months, so the assumption has little room to matter, but it is an assumption. Tests of the gates stop where the earnings and yield data stop. Shiller's earnings and price-index figures are interpolated and are published with a delay, so the gate tests use information slightly earlier than an investor would have had it.</li>
+<li>Inflation-indexed Treasury securities were first issued in 1997 and a ten-year constant-maturity yield is published only from 2003. For Gate 1 I use the ten-year yield minus trailing twelve-month inflation, which is a backward-looking stand-in for a real yield.</li>
+</ul>
+<p>No test result in this paper was entered by hand. One script assembles the dataset from the two source files and a second runs every test.</p>
+</section>
+
+<section>
+<h2>4. Method</h2>
+<p><b>Predictive regressions.</b> For horizons k of 1, 12, 36 and 60 months I regress the log return of gold minus the log return of equities, over the k months that begin one month after the reading, on Z<sub>t</sub>. Overlapping horizons make the errors serially correlated, so standard errors are Newey and West (1987) with k lags. With long overlaps these t-statistics reject too often (Hodrick 1992), and a persistent regressor biases the slope as well (Stambaugh 1999), so I add two checks: the same regression on one reading a year, which has no overlap, and simulated p-values, described below.</p>
+<p><b>Out-of-sample fit.</b> Following Campbell and Thompson (2008) and Welch and Goyal (2008), I compare twelve-month forecasts from an expanding-window regression with forecasts from the running mean, using at each date only outcomes already realised. Forecasts begin in July 1990.</p>
+<p><b>The tilt.</b> The return to following the rule, relative to a constant 10%, is (W<sub>t</sub> − 10%) × (gold return − equity return) over the month from t+1 to t+2. I report its annualised mean, a Newey–West t-statistic with twelve lags, and a stationary-bootstrap interval (Politis and Romano 1994) with a mean block of 24 months and 5,000 resamples. Portfolio statistics include a cost of 0.25% of the amount of gold weight changed.</p>
+<p><b>Simulated p-values.</b> I simulate 1000 pairs of daily random walks with the same volatility, drift and correlation as gold and equities, average them by month as the data are averaged, and run the same tests on each pair. By construction the rule has no edge in these series. The t-statistic for the tilt behaves as it should there, exceeding 1.96 in 5.7% of runs. The t-statistic for the twelve-month regression does not: it exceeds 1.96 in 15.6% of runs, and its 5% critical value is 2.68. The p-values I quote are the share of simulated runs at least as extreme as the data.</p>
+<p><b>Robustness.</b> I repeat the tilt with windows from three to twenty years and an expanding window, with stronger tilts and wider bands, with later starting dates, and in each half of the sample. Trying many variants invites false discoveries (White 2000; Harvey, Liu and Zhu 2016); here the variants are used to see whether a failure is robust, which is the safe direction.</p>
+<p><b>Persistence.</b> I test the log ratio for a unit root (Dickey and Fuller 1979) and for stationarity (Kwiatkowski, Phillips, Schmidt and Shin 1992), and estimate a first-order autoregression.</p>
+</section>
+
+<section>
+<h2>5. Results</h2>
+<h3>5.1 Any pull back to a level is slow</h3>
+<p>Over the full sample the augmented Dickey–Fuller test does not reject a unit root in the log ratio (statistic −1.19, p = 0.68 with a constant; p = 0.38 with a trend), and the KPSS test rejects stationarity (statistic 2.63, p at or below 0.01). The verdict depends on where the sample starts: from 1980, close to gold's peak, the Dickey–Fuller test does reject (statistic −3.23, p = 0.018). The autoregressive coefficient is 0.9989 with a standard error of 0.0022, too close to one to say how fast the ratio reverts, or whether it does. What can be said is that any reversion is slow next to a five-year window.</p>
+<p>The Z-score does not behave like a standard normal variable. Its standard deviation is 1.54, it ranged from −2.49 to +4.90, and it was beyond ±1.5 in 15% of months on the high side and 15% on the low side, where a normal variable would be there about 7% of the time each way. It was inside the "neutral" band of ±0.5 in 13% of months, against 38% for a normal variable. The rule's thresholds were set as if Z were normal.</p>
+
+<h3>5.2 H1: a high Z was not followed by gold lagging</h3>
+<div class="tbl-wrap"><table><caption>Table 1. Log return of gold minus equities over the k months starting one month after the reading, regressed on Z. Newey–West t-statistics. "First half" ends before November 1999.</caption>
+<thead><tr><th rowspan="2">Horizon (months)</th><th colspan="2" class="n">Full sample</th><th colspan="2" class="n">First half</th><th colspan="2" class="n">Second half</th><th rowspan="2" class="n">R² (full)</th></tr><tr><th class="n">Slope</th><th class="n">t</th><th class="n">Slope</th><th class="n">t</th><th class="n">Slope</th><th class="n">t</th></tr></thead>
+<tbody><tr><td>1</td><td class="n">+0.0051</td><td class="n">+2.27</td><td class="n">+0.0078</td><td class="n">+2.00</td><td class="n">+0.0016</td><td class="n">+0.60</td><td class="n">0.017</td></tr><tr><td>12</td><td class="n">+0.0498</td><td class="n">+2.16</td><td class="n">+0.0637</td><td class="n">+1.54</td><td class="n">+0.0219</td><td class="n">+1.05</td><td class="n">0.077</td></tr><tr><td>36</td><td class="n">+0.0778</td><td class="n">+1.55</td><td class="n">+0.0638</td><td class="n">+1.32</td><td class="n">+0.0562</td><td class="n">+0.96</td><td class="n">0.055</td></tr><tr><td>60</td><td class="n">+0.1179</td><td class="n">+1.53</td><td class="n">+0.1202</td><td class="n">+1.14</td><td class="n">+0.0506</td><td class="n">+0.58</td><td class="n">0.069</td></tr></tbody></table></div>
+<p>H1 requires negative slopes. Every estimate is positive. That is evidence against the rule, but it stops short of showing the opposite. At twelve months the t-statistic is 2.16, below the simulated 5% critical value of 2.68 (simulated p = 0.11). With one reading a year there are 53 observations and no overlap; the slope is positive for all 12 possible starting months, with t-statistics from 1.42 to 2.72 and a mean of 2.08. The relationship is weaker in the second half of the sample than in the first.</p>
+<p>Out of sample, the regression forecast beat the running mean at twelve months over the whole forecast period (R² of 0.113). That is a result of the 1990s. From November 1999 the figure is 0.025, and from December 2013 it is −0.28: worse than the running mean.</p>
+
+<h3>5.3 What followed each kind of reading</h3>
+<div class="tbl-wrap"><table><caption>Table 2. Gold return minus equity return over the following twelve months, by Z-score at the start (percentage points).</caption>
+<thead><tr><th>Z at the start</th><th class="n">Months</th><th class="n">Median</th><th class="n">Mean</th><th class="n">Gold ahead</th></tr></thead>
+<tbody><tr><td>below −1.5</td><td class="n">98</td><td class="n">−19.5</td><td class="n">−18.4</td><td class="n">25%</td></tr><tr><td>−1.5 to −0.5</td><td class="n">249</td><td class="n">−9.4</td><td class="n">−8.3</td><td class="n">32%</td></tr><tr><td>−0.5 to +0.5</td><td class="n">86</td><td class="n">+15.2</td><td class="n">+6.6</td><td class="n">55%</td></tr><tr><td>+0.5 to +1.5</td><td class="n">110</td><td class="n">+3.9</td><td class="n">+12.1</td><td class="n">63%</td></tr><tr><td>above +1.5</td><td class="n">90</td><td class="n">+0.7</td><td class="n">+4.8</td><td class="n">51%</td></tr></tbody></table></div>
+<p>When the rule called gold very cheap (Z below −1.5), gold went on to lag equities in roughly three cases out of four. When it called gold expensive (Z above +1.5), gold was ahead about half the time. The pattern is closer to a step than a slope: after readings below −0.5 gold usually lagged, and after readings above that it was level or ahead. These are overlapping windows from two long gold cycles and should be read as description.</p>
+
+<h3>5.4 H2: the tilt did not pay</h3>
+<p>Following the prescribed weight, one month after each reading, returned −37.2 basis points a year relative to a constant 10% in gold (t = −2.60, simulated p = 0.015). The bootstrap interval is −63.5 to −13.6 basis points, and 4 of 5000 resamples were positive. Acting in the same month as the reading gives −44.1 (t = −3.10), which flatters the case against the rule because of the averaging overlap; waiting two months gives −37.0 (t = −2.68). Turnover is low, about 3.9% of the portfolio a year, so costs are not the explanation. One reading of the full seven-branch decision table, tested where the gate data allow, returned −44.6 basis points (t = −2.67).</p>
+<p>The loss is not spread evenly. In the first half of the sample the tilt returned −60.1 basis points a year (t = −2.41). In the second half, from November 1999, it returned −14.5 (t = −1.12; bootstrap interval −41.1 to +8.3), and from October 2008 it returned −10.9 (t = −0.69). Over the last quarter-century the rule made no detectable difference.</p>
+<div class="tbl-wrap"><table><caption>Table 3. The tilt by decade. "Gold minus equities" is the average annual return difference; "Tilt" is the annual return to the rule relative to a constant 10%, in basis points.</caption>
+<thead><tr><th>Period</th><th class="n">Gold minus equities (% a year)</th><th class="n">Average Z</th><th class="n">Tilt (bp a year)</th></tr></thead>
+<tbody><tr><td>1973–1979</td><td class="n">+27.3</td><td class="n">+1.29</td><td class="n">−96.2</td></tr><tr><td>1980–1989</td><td class="n">−15.3</td><td class="n">−0.53</td><td class="n">−23.1</td></tr><tr><td>1990–1999</td><td class="n">−20.3</td><td class="n">−1.49</td><td class="n">−76.8</td></tr><tr><td>2000–2009</td><td class="n">+14.5</td><td class="n">+1.07</td><td class="n">−29.6</td></tr><tr><td>2010–2019</td><td class="n">−9.7</td><td class="n">−0.54</td><td class="n">−21.8</td></tr><tr><td>2020–2026</td><td class="n">+1.3</td><td class="n">−0.18</td><td class="n">+26.7</td></tr></tbody></table></div>
+<p>The table shows the mechanism. In the decades when gold was winning, the average Z was high and the rule was underweight. In the decades when gold was losing, the average Z was low and the rule was overweight. The rule was on the wrong side in 5 of 6 periods. The exception is the most recent one.</p>
+<div class="tbl-wrap"><table><caption>Table 4. Portfolios from December 1972 to September 2026, after trading costs.</caption>
+<thead><tr><th>Portfolio</th><th class="n">Return (% a year)</th><th class="n">Volatility (%)</th><th class="n">Return ÷ volatility</th><th class="n">Worst drawdown (%)</th></tr></thead>
+<tbody><tr><td>Equity only</td><td class="n">11.02</td><td class="n">12.61</td><td class="n">0.87</td><td class="n">−49.0</td></tr><tr><td>Gold only</td><td class="n">8.13</td><td class="n">17.19</td><td class="n">0.47</td><td class="n">−62.1</td></tr><tr><td>Static 10% gold</td><td class="n">10.95</td><td class="n">11.48</td><td class="n">0.95</td><td class="n">−43.9</td></tr><tr><td>Rule (5–15%)</td><td class="n">10.53</td><td class="n">11.46</td><td class="n">0.92</td><td class="n">−46.4</td></tr><tr><td>Rule reversed (5–15%)</td><td class="n">11.34</td><td class="n">11.55</td><td class="n">0.98</td><td class="n">−41.3</td></tr></tbody></table></div>
+<p>A constant 10% in gold went with lower volatility and a smaller drawdown than equities alone, at almost no cost in return, which is the conventional case for a strategic gold holding. Tilting that holding by this rule gave back about 0.4 percentage points a year.</p>
+
+<h3>5.5 Robustness</h3>
+<div class="tbl-wrap"><table><caption>Table 5. The same test at other window lengths.</caption>
+<thead><tr><th>Window</th><th class="n">Tilt (bp a year)</th><th class="n">t</th><th class="n">12-month slope</th><th class="n">t</th></tr></thead>
+<tbody><tr><td>3 years</td><td class="n">−34.9</td><td class="n">−2.62</td><td class="n">+0.060</td><td class="n">+2.68</td></tr><tr><td>5 years</td><td class="n">−37.2</td><td class="n">−2.60</td><td class="n">+0.050</td><td class="n">+2.16</td></tr><tr><td>7 years</td><td class="n">−22.2</td><td class="n">−1.80</td><td class="n">+0.033</td><td class="n">+1.38</td></tr><tr><td>10 years</td><td class="n">−23.1</td><td class="n">−1.90</td><td class="n">+0.035</td><td class="n">+1.28</td></tr><tr><td>15 years</td><td class="n">−9.6</td><td class="n">−1.14</td><td class="n">+0.003</td><td class="n">+0.08</td></tr><tr><td>20 years</td><td class="n">−4.5</td><td class="n">−0.56</td><td class="n">−0.026</td><td class="n">−0.56</td></tr><tr><td>Expanding</td><td class="n">−18.9</td><td class="n">−1.39</td><td class="n">+0.024</td><td class="n">+0.55</td></tr></tbody></table></div>
+<p>The tilt is negative at every one of the 7 window lengths, and reliably so at 2 of them, the shortest. The loss shrinks as the window lengthens, which is what one would expect if the ratio moves in swings lasting a decade or more: a longer window is slower to bet against them. A stronger tilt or a wider band increased the loss.</p>
+<p>Starting the data later weakens the result without changing its sign. With the series beginning in September 1971, after the dollar's link to gold ended, the tilt returned −30.1 basis points a year (t = −2.52). Beginning in January 1975 it returned −23.7 (t = −2.07). The years 1973 and 1974, when gold rose sharply while the rule was underweight, account for a large part of the full-sample loss.</p>
+
+<h3>5.6 H3: the gates</h3>
+<p><b>Gate 2.</b> The earnings yield fell more than three points below the bond yield in 29 months (4.4% of the sample), grouped in 8 separate spells. Over the following twelve months equities returned 8.8 percentage points less than ten-year bonds on average, against 5.6 points more in other months. A regression of that return difference on the spread has a slope t-statistic of 3.54 and an R² of 0.10. Splitting the two legs shows where this comes from: the spread predicts bond returns (t = −4.69) and not equity returns (t = 0.87). When bond yields were high relative to earnings yields, bonds went on to do well. The gate pointed the right way for the choice between equities and bonds, on a small number of independent episodes, and comparisons of earnings yields with nominal bond yields have well-known conceptual problems (Asness 2003).</p>
+<p>The branch that combines the two conditions never occurred. Of the 88 months with Z above +1.5, 0 also had the spread below −3.</p>
+<p><b>Gate 1.</b> The backward-looking real yield was above 2.25% in 44% of months. When Z was below −0.5, gold's next twelve-month return averaged −1.2% with the real yield above the threshold and 6.4% otherwise. The direction agrees with Barsky and Summers (1988), who tie the price of gold to real interest rates. A regression of gold's return on the real yield is not significant (t = −0.87). Both figures are below gold's average of 8.9% over the same months, which is H1 failing again: gold that screened as cheap did poorly either way.</p>
+
+<h3>5.7 Dividends</h3>
+<p>Over the sample the total-return index grew 4.9 times as much as the price index, a difference of 2.8% a year. Measured against the price index, the gold ratio ended at 1.49 times its starting level. Measured against total return, it ended at 0.30 times. Anyone comparing today's gold-to-index ratio with its level decades ago and ignoring dividends is making an error of that size.</p>
+<p>Inside a five-year window the correction matters much less. The Z-scores computed with and without dividends have a correlation of 0.995 and differ by 0.14 on average. The total-return adjustment is right in principle and important for levels; it does not rescue the rolling rule.</p>
+
+<h3>5.8 A comparison: trend</h3>
+<p>If the ratio moves in long swings, a rule that follows the swing should have done better than one that bets against it. As a check I used a signal adapted from the time-series momentum literature and not fitted here: the sign of the past twelve months' return of gold relative to equities (Moskowitz, Ooi and Pedersen 2012 use each instrument's own excess return), tilting gold to 15% when gold had led and 5% when it had lagged, again acting a month late. It returned +49.8 basis points a year (t = 2.64). Almost all of that came in the first half of the sample (+87.2, t = 2.93); in the second half it returned +12.6 (t = 0.60). I report this to explain the main result. I looked at it after seeing the rule fail, and whatever edge it had is no longer visible.</p>
+</section>
+
+<section>
+<h2>6. Discussion</h2>
+<p>Why does a rule that sounds sensible fail? The ratio of gold to equities is the ratio of two assets with different long-run drivers. Equities compound with earnings. Gold has no cash flow, and its price in terms of equities has moved in long swings associated with inflation, real interest rates and confidence in the monetary system. Those swings lasted ten to twenty years. A five-year window treats the early part of each swing as an extreme and bets against it, then recalibrates just as the swing matures.</p>
+<p>Two published results bear on this. Erb and Harvey (2013) argue that the real price of gold may revert to its mean, but over horizons far longer than any tactical window, and they stress how uncertain that is. Time-series momentum at horizons up to a year is documented across asset classes, including commodities and equity indices (Moskowitz, Ooi and Pedersen 2012). The pattern here fits between the two: persistence at short horizons before 2000, and no detectable reversion at the horizons the rule cares about.</p>
+<p>The two halves of the sample tell slightly different stories, and both matter. Before 2000 the rule lost money to a degree that is hard to put down to chance. Since then it has done nothing measurable in either direction. Neither period offers any support for using it.</p>
+<p>The failure does not make the ratio useless as a description. Knowing that gold buys many more index units than it did five years ago is a fact about recent history. What the evidence does not support is reading that fact as a forecast.</p>
+</section>
+
+<section>
+<h2>7. Limits</h2>
+<ul>
+<li><b>One country.</b> The United States has the longest clean record. Other markets add exchange-rate movements to the gold leg, and the result may differ. The same code is set up to run on official total-return indices for India, the United Kingdom, the euro area, Singapore and the world index as that data is added.</li>
+<li><b>Few cycles.</b> The sample contains three large gold bull markets (the 1970s, 2001 to 2011, and the years since 2022) and one long bear market. Fifty years is a long time, but it is a small number of independent regimes.</li>
+<li><b>Monthly averages.</b> Month-end data would be cleaner. Acting a month late removes the overlap this creates, and the simulated p-values are built on series averaged in the same way.</li>
+<li><b>The early years.</b> Gold was barely floating before late 1971, and 1973–74 contributes a large share of the loss. Later starting dates give smaller, still negative, figures.</li>
+<li><b>Choices made along the way.</b> The rule's parameters were set before the test; the test design was not. The sensitivity tables are there so that a reader can see what depends on those choices.</li>
+<li><b>Gate data.</b> The real-yield series is backward-looking, trailing earnings can be distorted in recessions, and the bond return is approximated from yield changes.</li>
+<li><b>What would change my mind.</b> A negative and reliable slope in Table 1 on month-end data, or a positive tilt in several other markets, would reopen the question.</li>
+</ul>
+</section>
+
+<section>
+<h2>8. Conclusion</h2>
+<p>I wrote down a gold-to-equity valuation rule, tested it on more than fifty years of open data, and found no evidence that it works. Over the full sample the prescribed tilt lost about 0.37% a year against holding a constant 10%, with the loss concentrated before 2000. Since then it has made no measurable difference. Readings the rule calls cheap were more often followed by further underperformance than by recovery, though the evidence for that reversal is suggestive, not conclusive. The total-return correction is important for comparing levels across decades, and the equity-spread gate carried some information about equities against bonds. In this sample the tactical rule added nothing to a constant allocation.</p>
+</section>
+
+<section>
+<h2>Data and code</h2>
+<p>Everything needed to reproduce this paper is in the project repository at <a href="https://github.com/gopalasubramanium/aurumratio">github.com/gopalasubramanium/aurumratio</a>: <code>scripts/prepare_us_longrun.py</code> builds the dataset, <code>scripts/study.py</code> runs the tests and writes <code>data/results/us_longrun.json</code>, and the build step copies those numbers into this text. The calculator on the main page recomputes the regression, the table of outcomes and the tilt in the browser, with independent code, and agrees with the figures above.</p>
+<p class="paper-note">This paper is provided for academic and educational purposes only. It is not investment advice. Past relationships do not guarantee future results.</p>
+</section>
+
+<section>
+<h2>References</h2>
+<ul class="refs">
+<li>Asness, C. S. (2003). Fight the Fed model. <i>Journal of Portfolio Management</i>, 30(1), 11–24.</li>
+<li>Barsky, R. B., and Summers, L. H. (1988). Gibson's paradox and the gold standard. <i>Journal of Political Economy</i>, 96(3), 528–550.</li>
+<li>Baur, D. G., and Lucey, B. M. (2010). Is gold a hedge or a safe haven? An analysis of stocks, bonds and gold. <i>The Financial Review</i>, 45(2), 217–229.</li>
+<li>Baur, D. G., and McDermott, T. K. (2010). Is gold a safe haven? International evidence. <i>Journal of Banking &amp; Finance</i>, 34(8), 1886–1898.</li>
+<li>Campbell, J. Y., and Shiller, R. J. (1998). Valuation ratios and the long-run stock market outlook. <i>Journal of Portfolio Management</i>, 24(2), 11–26.</li>
+<li>Campbell, J. Y., and Thompson, S. B. (2008). Predicting excess stock returns out of sample: can anything beat the historical average? <i>Review of Financial Studies</i>, 21(4), 1509–1531.</li>
+<li>Dickey, D. A., and Fuller, W. A. (1979). Distribution of the estimators for autoregressive time series with a unit root. <i>Journal of the American Statistical Association</i>, 74(366), 427–431.</li>
+<li>Erb, C. B., and Harvey, C. R. (2013). The golden dilemma. <i>Financial Analysts Journal</i>, 69(4), 10–42.</li>
+<li>Harvey, C. R., Liu, Y., and Zhu, H. (2016). … and the cross-section of expected returns. <i>Review of Financial Studies</i>, 29(1), 5–68.</li>
+<li>Hodrick, R. J. (1992). Dividend yields and expected stock returns: Alternative procedures for inference and measurement. <i>Review of Financial Studies</i>, 5(3), 357–386.</li>
+<li>Kwiatkowski, D., Phillips, P. C. B., Schmidt, P., and Shin, Y. (1992). Testing the null hypothesis of stationarity against the alternative of a unit root: How sure are we that economic time series have a unit root? <i>Journal of Econometrics</i>, 54(1–3), 159–178.</li>
+<li>Moskowitz, T. J., Ooi, Y. H., and Pedersen, L. H. (2012). Time series momentum. <i>Journal of Financial Economics</i>, 104(2), 228–250.</li>
+<li>Newey, W. K., and West, K. D. (1987). A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix. <i>Econometrica</i>, 55(3), 703–708.</li>
+<li>O'Connor, F. A., Lucey, B. M., Batten, J. A., and Baur, D. G. (2015). The financial economics of gold: a survey. <i>International Review of Financial Analysis</i>, 41, 186–205.</li>
+<li>Politis, D. N., and Romano, J. P. (1994). The stationary bootstrap. <i>Journal of the American Statistical Association</i>, 89(428), 1303–1313.</li>
+<li>Shiller, R. J. (2015). <i>Irrational Exuberance</i> (3rd ed.). Princeton University Press. Data: econ.yale.edu/~shiller/data.htm.</li>
+<li>Stambaugh, R. F. (1999). Predictive regressions. <i>Journal of Financial Economics</i>, 54(3), 375–421.</li>
+<li>Welch, I., and Goyal, A. (2008). A comprehensive look at the empirical performance of equity premium prediction. <i>Review of Financial Studies</i>, 21(4), 1455–1508.</li>
+<li>White, H. (2000). A reality check for data snooping. <i>Econometrica</i>, 68(5), 1097–1126.</li>
+<li>Working, H. (1960). Note on the correlation of first differences of averages in a random chain. <i>Econometrica</i>, 28(4), 916–918.</li>
+<li>World Bank. Commodity Price Data (The Pink Sheet). worldbank.org/en/research/commodity-markets.</li>
+</ul>
+</section>
+<section class="paper-foot" aria-label="Credit and disclaimer">
+<p class="credit">Conceptualized &amp; Published for Public Good by <b>Gopala Subramanium</b>.</p>
+  <p class="disclaimer"><b>Disclaimer — Academic &amp; Educational Purposes Only:</b> This tool, methodology, and all accompanying calculations are provided strictly for academic research, financial literacy, and educational purposes. Nothing on this page constitutes investment, financial, tax, legal, or portfolio management advice, nor an offer, solicitation, or recommendation to buy, sell, or hold any security, ETF, commodity, or asset class in India or any other jurisdiction. Historical relationships, statistical Z-scores, and macro filters do not guarantee future performance. Users are solely responsible for verifying all data inputs and must consult a qualified, regulated financial adviser in their respective jurisdiction before making any investment decision.</p>
+</section>
+</article>
+</main>
+<script>document.getElementById('pp').addEventListener('click',function(){window.print()});</script>
+</body>
+</html>

@@ -1,0 +1,592 @@
+{
+ "sample": [
+  "1968-01",
+  "2026-09"
+ ],
+ "months": 705,
+ "first_signal": "1972-12",
+ "split": "1999-11",
+ "params": {
+  "window": 60,
+  "base": 10.0,
+  "floor": 5.0,
+  "ceiling": 15.0,
+  "tilt": 2.5,
+  "cost": 0.0025
+ },
+ "predictive": {
+  "1": {
+   "full": {
+    "beta": 0.0051,
+    "t": 2.27,
+    "r2": 0.017,
+    "n": 644
+   },
+   "first_half": {
+    "beta": 0.0078,
+    "t": 2.0,
+    "r2": 0.033,
+    "n": 323
+   },
+   "second_half": {
+    "beta": 0.0016,
+    "t": 0.6,
+    "r2": 0.002,
+    "n": 321
+   },
+   "no_skip": {
+    "beta": 0.007,
+    "t": 3.16,
+    "r2": 0.032,
+    "n": 645
+   }
+  },
+  "12": {
+   "full": {
+    "beta": 0.0498,
+    "t": 2.16,
+    "r2": 0.077,
+    "n": 633
+   },
+   "first_half": {
+    "beta": 0.0637,
+    "t": 1.54,
+    "r2": 0.102,
+    "n": 323
+   },
+   "second_half": {
+    "beta": 0.0219,
+    "t": 1.05,
+    "r2": 0.022,
+    "n": 310
+   },
+   "no_skip": {
+    "beta": 0.0556,
+    "t": 2.46,
+    "r2": 0.095,
+    "n": 634
+   }
+  },
+  "36": {
+   "full": {
+    "beta": 0.0778,
+    "t": 1.55,
+    "r2": 0.055,
+    "n": 609
+   },
+   "first_half": {
+    "beta": 0.0638,
+    "t": 1.32,
+    "r2": 0.036,
+    "n": 323
+   },
+   "second_half": {
+    "beta": 0.0562,
+    "t": 0.96,
+    "r2": 0.037,
+    "n": 286
+   },
+   "no_skip": {
+    "beta": 0.0844,
+    "t": 1.71,
+    "r2": 0.064,
+    "n": 610
+   }
+  },
+  "60": {
+   "full": {
+    "beta": 0.1179,
+    "t": 1.53,
+    "r2": 0.069,
+    "n": 585
+   },
+   "first_half": {
+    "beta": 0.1202,
+    "t": 1.14,
+    "r2": 0.074,
+    "n": 323
+   },
+   "second_half": {
+    "beta": 0.0506,
+    "t": 0.58,
+    "r2": 0.015,
+    "n": 262
+   },
+   "no_skip": {
+    "beta": 0.1228,
+    "t": 1.63,
+    "r2": 0.075,
+    "n": 586
+   }
+  }
+ },
+ "annual_regressions": {
+  "starts": 12,
+  "n": 53,
+  "slope_min": 0.036,
+  "slope_max": 0.058,
+  "t_min": 1.42,
+  "t_max": 2.72,
+  "t_mean": 2.08,
+  "positive": 12
+ },
+ "oos_12m": {
+  "first_forecast": "1990-07",
+  "r2": 0.113,
+  "r2_from_split": 0.025,
+  "last_third_from": "2013-12",
+  "r2_last_third": -0.276
+ },
+ "tilt": {
+  "active": {
+   "bps": -37.2,
+   "t": -2.6,
+   "n": 644
+  },
+  "no_lag": {
+   "bps": -44.1,
+   "t": -3.1,
+   "n": 645
+  },
+  "lag2": {
+   "bps": -37.0,
+   "t": -2.68,
+   "n": 643
+  },
+  "bootstrap_bps": {
+   "lo": -63.5,
+   "mid": -36.9,
+   "hi": -13.6,
+   "positive": 4,
+   "reps": 5000,
+   "block": 24
+  },
+  "first_half": {
+   "bps": -60.1,
+   "t": -2.41,
+   "n": 321
+  },
+  "second_half": {
+   "bps": -14.5,
+   "t": -1.12,
+   "n": 323
+  },
+  "second_half_bootstrap": {
+   "lo": -41.1,
+   "mid": -14.4,
+   "hi": 8.3,
+   "positive": 609,
+   "reps": 5000,
+   "block": 24
+  },
+  "last_third_from": "2008-10",
+  "last_third": {
+   "bps": -10.9,
+   "t": -0.69,
+   "n": 216
+  },
+  "turnover_pct_per_year": 3.86
+ },
+ "later_starts": {
+  "1971-09": {
+   "bps": -30.1,
+   "t": -2.52,
+   "n": 600
+  },
+  "1975-01": {
+   "bps": -23.7,
+   "t": -2.07,
+   "n": 560
+  }
+ },
+ "by_decade": [
+  {
+   "span": "1973–1979",
+   "active_bps": -96.2,
+   "gold_minus_equity_pct": 27.3,
+   "avg_z": 1.29
+  },
+  {
+   "span": "1980–1989",
+   "active_bps": -23.1,
+   "gold_minus_equity_pct": -15.3,
+   "avg_z": -0.53
+  },
+  {
+   "span": "1990–1999",
+   "active_bps": -76.8,
+   "gold_minus_equity_pct": -20.3,
+   "avg_z": -1.49
+  },
+  {
+   "span": "2000–2009",
+   "active_bps": -29.6,
+   "gold_minus_equity_pct": 14.5,
+   "avg_z": 1.07
+  },
+  {
+   "span": "2010–2019",
+   "active_bps": -21.8,
+   "gold_minus_equity_pct": -9.7,
+   "avg_z": -0.54
+  },
+  {
+   "span": "2020–2026",
+   "active_bps": 26.7,
+   "gold_minus_equity_pct": 1.3,
+   "avg_z": -0.18
+  }
+ ],
+ "portfolios": {
+  "equity only": {
+   "cagr": 11.02,
+   "vol": 12.61,
+   "ret_per_vol": 0.874,
+   "maxdd": -49.0
+  },
+  "gold only": {
+   "cagr": 8.13,
+   "vol": 17.19,
+   "ret_per_vol": 0.473,
+   "maxdd": -62.1
+  },
+  "static 10% gold": {
+   "cagr": 10.95,
+   "vol": 11.48,
+   "ret_per_vol": 0.954,
+   "maxdd": -43.9
+  },
+  "rule (5–15%)": {
+   "cagr": 10.53,
+   "vol": 11.46,
+   "ret_per_vol": 0.919,
+   "maxdd": -46.4
+  },
+  "rule reversed (5–15%)": {
+   "cagr": 11.34,
+   "vol": 11.55,
+   "ret_per_vol": 0.981,
+   "maxdd": -41.3
+  }
+ },
+ "windows": {
+  "36": {
+   "active": {
+    "bps": -34.9,
+    "t": -2.62,
+    "n": 668
+   },
+   "reg12": {
+    "beta": 0.0596,
+    "t": 2.68,
+    "r2": 0.099,
+    "n": 657
+   }
+  },
+  "60": {
+   "active": {
+    "bps": -37.2,
+    "t": -2.6,
+    "n": 644
+   },
+   "reg12": {
+    "beta": 0.0498,
+    "t": 2.16,
+    "r2": 0.077,
+    "n": 633
+   }
+  },
+  "84": {
+   "active": {
+    "bps": -22.2,
+    "t": -1.8,
+    "n": 620
+   },
+   "reg12": {
+    "beta": 0.0331,
+    "t": 1.38,
+    "r2": 0.033,
+    "n": 609
+   }
+  },
+  "120": {
+   "active": {
+    "bps": -23.1,
+    "t": -1.9,
+    "n": 584
+   },
+   "reg12": {
+    "beta": 0.0347,
+    "t": 1.28,
+    "r2": 0.035,
+    "n": 573
+   }
+  },
+  "180": {
+   "active": {
+    "bps": -9.6,
+    "t": -1.14,
+    "n": 524
+   },
+   "reg12": {
+    "beta": 0.0025,
+    "t": 0.08,
+    "r2": 0.0,
+    "n": 513
+   }
+  },
+  "240": {
+   "active": {
+    "bps": -4.5,
+    "t": -0.56,
+    "n": 464
+   },
+   "reg12": {
+    "beta": -0.0256,
+    "t": -0.56,
+    "r2": 0.007,
+    "n": 453
+   }
+  },
+  "expanding": {
+   "active": {
+    "bps": -18.9,
+    "t": -1.39,
+    "n": 644
+   },
+   "reg12": {
+    "beta": 0.0238,
+    "t": 0.55,
+    "r2": 0.01,
+    "n": 633
+   }
+  }
+ },
+ "tilts": {
+  "1|5-15": {
+   "bps": -16.3,
+   "t": -2.41,
+   "n": 644
+  },
+  "1|0-20": {
+   "bps": -16.3,
+   "t": -2.41,
+   "n": 644
+  },
+  "2.5|5-15": {
+   "bps": -37.2,
+   "t": -2.6,
+   "n": 644
+  },
+  "2.5|0-20": {
+   "bps": -41.2,
+   "t": -2.42,
+   "n": 644
+  },
+  "5|5-15": {
+   "bps": -47.6,
+   "t": -2.82,
+   "n": 644
+  },
+  "5|0-20": {
+   "bps": -74.4,
+   "t": -2.6,
+   "n": 644
+  }
+ },
+ "trend_12m": {
+  "active": {
+   "bps": 49.8,
+   "t": 2.64,
+   "n": 644
+  },
+  "no_lag": {
+   "bps": 61.4,
+   "t": 3.53,
+   "n": 645
+  },
+  "first_half": {
+   "bps": 87.2,
+   "t": 2.93,
+   "n": 321
+  },
+  "second_half": {
+   "bps": 12.6,
+   "t": 0.6,
+   "n": 323
+  }
+ },
+ "simulation": {
+  "runs": 1000,
+  "tilt_p_two_sided": 0.015,
+  "slope_p_two_sided": 0.111,
+  "tilt_reject_at_nominal_5pct": 0.057,
+  "slope_reject_at_nominal_5pct": 0.156,
+  "slope_crit_5pct": 2.68,
+  "tilt_crit_5pct": 2.05
+ },
+ "stationarity": {
+  "adf_const": {
+   "stat": -1.19,
+   "p": 0.677
+  },
+  "adf_trend": {
+   "stat": -2.39,
+   "p": 0.383
+  },
+  "kpss": {
+   "stat": 2.63,
+   "p": 0.01
+  },
+  "ar1": 0.9989,
+  "ar1_se": 0.0022,
+  "adf_from_1980": {
+   "stat": -3.23,
+   "p": 0.018
+  }
+ },
+ "z": {
+  "sd": 1.54,
+  "min": -2.49,
+  "max": 4.9,
+  "share_above_1_5": 0.153,
+  "share_below_minus_1_5": 0.152,
+  "share_within_0_5": 0.133,
+  "autocorr_12m": 0.731
+ },
+ "after": [
+  {
+   "z": "below −1.5",
+   "n": 98,
+   "median_pct": -19.5,
+   "mean_pct": -18.4,
+   "share_gold_ahead": 0.245
+  },
+  {
+   "z": "−1.5 to −0.5",
+   "n": 249,
+   "median_pct": -9.4,
+   "mean_pct": -8.3,
+   "share_gold_ahead": 0.317
+  },
+  {
+   "z": "−0.5 to +0.5",
+   "n": 86,
+   "median_pct": 15.2,
+   "mean_pct": 6.6,
+   "share_gold_ahead": 0.547
+  },
+  {
+   "z": "+0.5 to +1.5",
+   "n": 110,
+   "median_pct": 3.9,
+   "mean_pct": 12.1,
+   "share_gold_ahead": 0.627
+  },
+  {
+   "z": "above +1.5",
+   "n": 90,
+   "median_pct": 0.7,
+   "mean_pct": 4.8,
+   "share_gold_ahead": 0.511
+  }
+ ],
+ "dividends": {
+  "span": [
+   "1968-01",
+   "2026-09"
+  ],
+  "tr_over_price": 4.94,
+  "drag_pct_per_year": 2.76,
+  "ratio_change_price_index": 1.49,
+  "ratio_change_total_return": 0.3,
+  "z_correlation": 0.9949,
+  "z_mean_abs_gap": 0.145
+ },
+ "gate1": {
+  "note": "real_yield column as supplied",
+  "share_above_2_25": 0.443,
+  "gold_12m_when_cheap_and_high": {
+   "n": 213,
+   "mean_pct": -1.2,
+   "median_pct": -2.3
+  },
+  "gold_12m_when_cheap_and_not_high": {
+   "n": 123,
+   "mean_pct": 6.4,
+   "median_pct": 4.5
+  },
+  "gold_12m_all": {
+   "n": 610,
+   "mean_pct": 8.9,
+   "median_pct": 3.9
+  },
+  "regression": {
+   "beta": -0.009,
+   "t": -0.87,
+   "r2": 0.009,
+   "n": 657
+  }
+ },
+ "gate2": {
+  "share_below_minus_3": 0.044,
+  "months_below": 29,
+  "episodes": 8,
+  "equity_leg": {
+   "beta": 0.006,
+   "t": 0.87,
+   "r2": 0.006,
+   "n": 666
+  },
+  "bond_leg": {
+   "beta": -0.0191,
+   "t": -4.69,
+   "r2": 0.199,
+   "n": 656
+  },
+  "spread_range": [
+   -4.44,
+   5.83
+  ],
+  "equity_minus_bond_12m_when_expensive": {
+   "n": 29,
+   "mean_pct": -8.8,
+   "median_pct": -6.5
+  },
+  "equity_minus_bond_12m_otherwise": {
+   "n": 627,
+   "mean_pct": 5.6,
+   "median_pct": 7.1
+  },
+  "regression": {
+   "beta": 0.0249,
+   "t": 3.54,
+   "r2": 0.097,
+   "n": 656
+  },
+  "months_z_above_1_5_and_expensive": 0,
+  "months_z_above_1_5": 88
+ },
+ "branches": {
+  "span": [
+   "1972-12",
+   "2023-06"
+  ],
+  "share": {
+   "1": 0.0,
+   "2": 0.145,
+   "3": 0.175,
+   "4": 0.132,
+   "5": 0.351,
+   "6": 0.066,
+   "7": 0.132
+  }
+ },
+ "engine": {
+  "active": {
+   "bps": -44.6,
+   "t": -2.67,
+   "n": 607
+  }
+ }
+}

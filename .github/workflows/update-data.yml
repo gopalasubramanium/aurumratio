@@ -1,0 +1,70 @@
+name: Update data, rerun the study, propose the change
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 6'   # Saturdays 03:17 UTC
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Install Python packages
+        run: pip install pandas numpy statsmodels requests yfinance
+      - name: Keep the published series for comparison
+        run: mkdir -p /tmp/published && cp data/markets/*.csv /tmp/published/
+      - name: Rebuild the US long-run series from its sources
+        run: |
+          mkdir -p /tmp/ext
+          git clone --depth 1 https://github.com/datasets/gold-prices.git /tmp/ext/gp
+          git clone --depth 1 https://github.com/datasets/s-and-p-500.git /tmp/ext/sp
+          python scripts/prepare_us_longrun.py /tmp/ext data/markets/us_longrun.csv
+      - name: Fetch the other markets (each is independent; a failure is reported and skipped)
+        run: python scripts/fetch_data.py
+      - name: Stop if months already published have changed
+        run: |
+          for f in /tmp/published/*.csv; do
+            python scripts/check_history.py "$f" "data/markets/$(basename "$f")"
+          done
+      - name: Run the study on every market
+        run: |
+          for f in data/markets/*.csv; do
+            python scripts/study.py "$f" "data/results/$(basename "${f%.csv}").json"
+          done
+      - name: Build (fails if the data contradict the text) and test
+        run: |
+          node build/build.mjs
+          node tests/test-engine.mjs index.html
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          node build/og.mjs
+          node tests/test-ui.mjs index.html /tmp/ui-out
+      - name: Open a pull request if anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add data index.html paper sitemap.xml og-image.png
+          if git diff --cached --quiet; then echo "No change."; exit 0; fi
+          branch="data/$(date -u +%F)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -m "Data update $(date -u +%F)"
+          git push --force origin "$branch"
+          gh pr create --base main --head "$branch" --title "Data update $(date -u +%F)" \
+            --body "Automated refresh of the series, study output and built pages. Read the diff of data/results and the text before merging: nothing here goes live until it is merged." \
+            || echo "A pull request for this branch is already open."

@@ -1,0 +1,30 @@
+{
+  "updated": "2026-11-22",
+  "paper_date": "2026-11-22",
+  "markets": [
+    {
+      "key": "US",
+      "file": "us_longrun.csv",
+      "results": "us_longrun.json",
+      "name": "United States",
+      "ccy": "USD",
+      "sym": "$",
+      "locale": "en-US",
+      "fx": false,
+      "fxLabel": "FX (fixed at 1 for USD)",
+      "eqName": "S&P Composite total return",
+      "bondName": "US 10Y Treasury yield",
+      "freq": "monthly averages",
+      "goldNote": "World Bank Commodity Price Data, monthly average gold price in US dollars per troy ounce, taken from the copy in the datasets/gold-prices repository on GitHub, which its maintainers publish under the Open Data Commons Public Domain Dedication and License.",
+      "eqNote": "Robert Shiller's S&P Composite price and dividend series, taken from the copy in the datasets/s-and-p-500 repository on GitHub (its maintainers apply the same licence and say the original data carry no explicit licence statement). That copy stops in June 2023; later prices are FRED monthly averages of the S&P 500, which S&P Dow Jones Indices owns, and later dividends carry the last figure forward at 5% a year. Total return is (P + D/12) over the previous month's P and is rebased to 1 in the first month.",
+      "defaults": {
+        "pe": 25.4,
+        "peNote": "S&P 500 trailing 12-month P/E as reported by FactSet, 13 November 2026",
+        "y10": 5.04,
+        "y10Note": "FRED series DGS10, 19 November 2026",
+        "yReal": 2.88,
+        "yRealNote": "US 10-year TIPS yield, FRED series DFII10, 19 November 2026"
+      }
+    }
+  ]
+}
