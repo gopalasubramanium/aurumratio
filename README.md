@@ -4,7 +4,7 @@
 
 People often read a high gold-to-share-index ratio as "gold is expensive" and a low one as "gold is cheap". This project wrote that idea down as a precise rule, then tested it.
 
-The test found no evidence that the rule works. On United States data from 1973 to 2026, tilting a portfolio the way the rule says trailed a constant 10% in gold by about 0.37% a year. Most of that shortfall came before 2000; since then the difference cannot be told apart from zero. High readings were more often followed by gold doing better than equities, not worse, though that pattern is not statistically reliable on its own. This is one country and one rule. The site shows the measurement, what followed similar readings in the past, and the rule's track record, all computed in the browser. The paper has the full method and tables.
+The test found no evidence that the rule works. On United States data from 1973 to 2026, tilting a portfolio the way the rule says trailed a constant 10% in gold by about 0.37% a year. Most of that shortfall came before 2000; since then the difference cannot be told apart from zero. High readings were more often followed by gold doing better than equities, not worse, though that pattern is not statistically reliable on its own. Shorter series for India, the world index, the euro area and the United Kingdom, built from published total-return indices, show no reliable effect in either direction. The site shows the measurement, what followed similar readings in the past, and the rule's track record, all computed in the browser. The paper has the full method and tables.
 
 ## What is here
 

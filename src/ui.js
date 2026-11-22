@@ -159,7 +159,7 @@
           const wdt = a.n ? (Math.abs(a.median) / mx) * 50 : 0;
           return '<div class="bk-row' + (i === b ? ' now' : '') + '"><span>Z ' + esc(a.label) + (i === b ? '<span class="sr"> (today’s range)</span>' : '') + '</span><div class="bk-bar"><i style="' + (a.median < 0 ? 'right:50%' : 'left:50%') + ';width:' + wdt.toFixed(1) + '%"></i></div><span class="num">' + (a.n ? sgn(a.median * 100, 1) : '—') + '</span></div>';
         }).join('') + '</div>' +
-        '<p class="caveat">Bars show the median gold return minus equity return over the year that starts one ' + unit1() + ' after the reading, in percentage points. The highlighted row is today’s range. Past frequencies from overlapping periods, not a forecast.</p>';
+        '<p class="caveat">Bars show the median gold return minus equity return over the year that starts one ' + unit1() + ' after the reading, in percentage points. The highlighted row is today’s range. Past frequencies from overlapping periods, not a forecast.' + (cur.n < 60 ? ' Only ' + cur.n + ' ' + unit() + ' fall in today’s range, and they come from very few separate episodes, so this says little.' : '') + '</p>';
     } else h += '<p class="fact" id="afterLede">Not enough history is loaded to say. The page needs at least seven years of data, and at least a year of readings in this range, to show what followed.</p>';
     h += '</article>';
 
@@ -168,7 +168,7 @@
     else h += '<p class="sub" id="weightOut">—</p>';
     if (ev.ok) {
       const t = ev.tilt, h2 = ev.secondHalf, base = nf(E.num(state.inputs.base), 0) + '%', cls = Math.abs(t.t) >= 1.96 ? (t.bps > 0 ? ' pos' : ' neg') : '';
-      h += '<p class="record' + cls + '" id="recordOut">' + (Math.abs(t.bps) < 0.5 ? 'On this data, following the rule <b>made no measurable difference</b> against a constant ' + base + ' in gold.' : 'On this data, following the rule <b>' + (t.bps > 0 ? 'added ' : 'cost ') + bpText(t.bps) + '</b> against a constant ' + base + ' in gold (t = ' + neg(t.t, 2) + ').') +
+      h += '<p class="record' + cls + '" id="recordOut">' + (Math.abs(t.bps) < 0.5 ? 'On this data, following the rule <b>made no measurable difference</b> against a constant ' + base + ' in gold.' : Math.abs(t.t) < 1.96 ? 'On this data, following the rule <b>made no reliable difference</b> against a constant ' + base + ' in gold: ' + sgn(t.bps / 100, 2) + '% a year (t = ' + neg(t.t, 2) + ').' : 'On this data, following the rule <b>' + (t.bps > 0 ? 'added ' : 'cost ') + bpText(t.bps) + '</b> against a constant ' + base + ' in gold (t = ' + neg(t.t, 2) + ').') +
         (fin(h2.bps) && h2.n >= 2 * ev.k ? ' In the second half of the period the figure is ' + sgn(h2.bps / 100, 2) + '% a year' + (Math.abs(h2.t) < 1.96 ? ', which cannot be told apart from zero.' : ' (t = ' + neg(h2.t, 2) + ').') : '') + '</p>';
     }
     else h += '<p class="record" id="recordOut">No track record can be computed from the data loaded.</p>';
