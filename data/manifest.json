@@ -25,6 +25,126 @@
         "yReal": 2.88,
         "yRealNote": "US 10-year TIPS yield, FRED series DFII10, 19 November 2026"
       }
+    },
+    {
+      "key": "IN",
+      "name": "India",
+      "ccy": "INR",
+      "sym": "₹",
+      "locale": "en-IN",
+      "fxLabel": "USD/INR",
+      "eqName": "MSCI India net total return",
+      "bondName": "India 10Y G-Sec yield",
+      "eqNote": "MSCI India Index, net total return, from MSCI's public index-level service, daily values averaged by month. The Nifty 50 Total Returns Index is the first choice for India, but the NSE Indices site did not answer the automated request.",
+      "defaults": {
+        "pe": 20.55,
+        "peNote": "Nifty 50 trailing P/E, NSE Indices, 18 November 2026",
+        "y10": 7.2,
+        "y10Note": "about 7.20%, 11 November 2026",
+        "yReal": 2.88,
+        "yRealNote": "US 10-year TIPS yield, FRED series DFII10, 19 November 2026"
+      },
+      "file": "in.csv",
+      "results": "in.json",
+      "fx": true,
+      "freq": "monthly averages",
+      "goldNote": "World Bank Commodity Price Data, monthly average gold price in US dollars per troy ounce, converted at the Federal Reserve monthly average exchange rate."
+    },
+    {
+      "key": "US88",
+      "name": "United States (official index)",
+      "ccy": "USD",
+      "sym": "$",
+      "locale": "en-US",
+      "fxLabel": "FX (fixed at 1 for USD)",
+      "eqName": "S&P 500 Total Return",
+      "bondName": "US 10Y Treasury yield",
+      "eqNote": "S&P 500 Total Return Index (^SP500TR) from Yahoo Finance, daily closes averaged by month.",
+      "defaults": {
+        "pe": 25.4,
+        "peNote": "S&P 500 trailing 12-month P/E as reported by FactSet, early November 2026",
+        "y10": 5.04,
+        "y10Note": "FRED series DGS10, 19 November 2026",
+        "yReal": 2.88,
+        "yRealNote": "US 10-year TIPS yield, FRED series DFII10, 19 November 2026"
+      },
+      "file": "us88.csv",
+      "results": "us88.json",
+      "fx": false,
+      "freq": "monthly averages",
+      "goldNote": "World Bank Commodity Price Data, monthly average gold price in US dollars per troy ounce."
+    },
+    {
+      "key": "GL",
+      "name": "World",
+      "ccy": "USD",
+      "sym": "$",
+      "locale": "en-US",
+      "fxLabel": "FX (fixed at 1 for USD)",
+      "eqName": "MSCI ACWI net total return",
+      "bondName": "US 10Y Treasury yield",
+      "eqNote": "MSCI ACWI Index, net total return in US dollars, from MSCI's public index-level service, daily values averaged by month.",
+      "defaults": {
+        "pe": 21.35,
+        "peNote": "MSCI ACWI trailing P/E, MSCI, 30 September 2026",
+        "y10": 5.04,
+        "y10Note": "FRED series DGS10, 19 November 2026",
+        "yReal": 2.88,
+        "yRealNote": "US 10-year TIPS yield, FRED series DFII10, 19 November 2026"
+      },
+      "file": "gl.csv",
+      "results": "gl.json",
+      "fx": false,
+      "freq": "monthly averages",
+      "goldNote": "World Bank Commodity Price Data, monthly average gold price in US dollars per troy ounce."
+    },
+    {
+      "key": "EU",
+      "name": "Euro area",
+      "ccy": "EUR",
+      "sym": "€",
+      "locale": "en-IE",
+      "fxLabel": "USD/EUR (euros per dollar)",
+      "eqName": "MSCI EMU net total return",
+      "bondName": "10Y Bund yield",
+      "eqNote": "MSCI EMU Index, net total return in euros, from MSCI's public index-level service, daily values averaged by month.",
+      "defaults": {
+        "pe": 18.9,
+        "peNote": "Europe broad-market trailing P/E, Siblis Research, October 2026; replace with a euro-area figure you trust",
+        "y10": 3.25,
+        "y10Note": "about 3.25%, mid-November 2026",
+        "yReal": 2.88,
+        "yRealNote": "US 10-year TIPS yield, FRED series DFII10, 19 November 2026"
+      },
+      "file": "eu.csv",
+      "results": "eu.json",
+      "fx": true,
+      "freq": "monthly averages",
+      "goldNote": "World Bank Commodity Price Data, monthly average gold price in US dollars per troy ounce, converted at the Federal Reserve monthly average exchange rate."
+    },
+    {
+      "key": "UK",
+      "name": "United Kingdom",
+      "ccy": "GBP",
+      "sym": "£",
+      "locale": "en-GB",
+      "fxLabel": "USD/GBP (pounds per dollar)",
+      "eqName": "MSCI United Kingdom net total return",
+      "bondName": "UK 10Y Gilt yield",
+      "eqNote": "MSCI United Kingdom Index, net total return in sterling, from MSCI's public index-level service, daily values averaged by month.",
+      "defaults": {
+        "pe": 14.73,
+        "peNote": "FTSE 100 trailing P/E, Siblis Research, 30 September 2026",
+        "y10": 5.35,
+        "y10Note": "about 5.35%, 16 November 2026",
+        "yReal": 2.88,
+        "yRealNote": "US 10-year TIPS yield, FRED series DFII10, 19 November 2026"
+      },
+      "file": "uk.csv",
+      "results": "uk.json",
+      "fx": true,
+      "freq": "monthly averages",
+      "goldNote": "World Bank Commodity Price Data, monthly average gold price in US dollars per troy ounce, converted at the Federal Reserve monthly average exchange rate."
     }
   ]
 }
