@@ -15,7 +15,7 @@
 <meta property="og:site_name" content="AurumRatio">
 <meta property="og:url" content="https://gold.eksaar.com/">
 <meta property="og:title" content="The gold-to-equity ratio, tested on {{calc.years}} years of data">
-<meta property="og:description" content="A high gold-to-stock ratio is supposed to mean gold is expensive. On US data since {{calc.first_year}}, a rule built on that idea trailed a constant holding by {{us.tilt.active.bps|absbp2pct}}% a year, most of it before {{us.split|year}}. Calculator, data, code and working paper.">
+<meta property="og:description" content="A high gold-to-stock ratio is supposed to mean gold is expensive. On US data since {{calc.first_year}}, a rule built on that idea trailed a constant holding by {{us.tilt.active.bps|absbp2pct}}% a year, most of it before {{calc.split_round}}. Calculator, data, code and working paper.">
 <meta property="og:image" content="https://gold.eksaar.com/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -208,7 +208,7 @@
     <details class="q"><summary>What is the gold-to-equity ratio?</summary>
       <p>It is the price of gold divided by the level of a share index, for example gold divided by the S&amp;P 500. This page divides the price of one gram of gold, in local currency, by a total-return index, which includes reinvested dividends. The number itself has no natural scale. What people look at is how it compares with its own past.</p></details>
     <details class="q"><summary>Does the gold-to-stock ratio revert to its mean?</summary>
-      <p>Not in a way this test could use. In United States data from {{calc.first_year}} to {{calc.last_year}} the ratio moved in long swings, and over the whole sample standard tests find no fixed level it returns to. A rule that bought gold when the ratio was low against its five-year average and sold when it was high trailed a constant 10% holding by {{us.tilt.active.bps|absbp2pct}}% a year, most of it before {{us.split|year}}. That is one country and one rule. Other markets may differ.</p></details>
+      <p>Not in a way this test could use. In United States data from {{calc.first_year}} to {{calc.last_year}} the ratio moved in long swings, and over the whole sample standard tests find no fixed level it returns to. A rule that bought gold when the ratio was low against its five-year average and sold when it was high trailed a constant 10% holding by {{us.tilt.active.bps|absbp2pct}}% a year, most of it before {{calc.split_round}}. That is one country and one rule. Other markets may differ.</p></details>
     <details class="q"><summary>Why use a total-return index and not the S&amp;P 500 or Nifty 50 price level?</summary>
       <p>Price indices leave out dividends. Over long periods that omission is large: about {{us.dividends.drag_pct_per_year|d1}}% a year for the S&amp;P since {{us.dividends.span.0|year}}. A chart of gold against a price index drifts upward for that reason alone and makes gold look as though it has held its own against shares when, counting dividends, it has not.</p></details>
     <details class="q"><summary>How is the Z-score calculated?</summary>

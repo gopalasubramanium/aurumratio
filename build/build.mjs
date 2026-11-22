@@ -32,7 +32,8 @@ const calc = {
   windows_negative: Object.values(us.windows).filter(w => w.active.bps < 0).length, windows: Object.keys(us.windows).length,
   first_year: +us.by_decade[0].span.slice(0, 4), last_year: +us.sample[1].slice(0, 4),
   windows_sig: Object.values(us.windows).filter(w => Math.abs(w.active.t) >= 1.96).length,
-  port_gap: us.portfolios['static 10% gold'].cagr - us.portfolios['rule (5–15%)'].cagr
+  port_gap: us.portfolios['static 10% gold'].cagr - us.portfolios['rule (5–15%)'].cagr,
+  split_round: +us.split.slice(0, 4) + (+us.split.slice(5, 7) >= 7 ? 1 : 0) // 'before 2000' reads truer than 'before 1999' for a split in November 1999
 };
 const decadeRows = us.by_decade.map(d => `<tr><td>${d.span}</td><td class="n">${fmt.s1(d.gold_minus_equity_pct)}</td><td class="n">${fmt.s2(d.avg_z)}</td><td class="n">${fmt.s1(d.active_bps)}</td></tr>`).join('');
 const windowRows = Object.entries(us.windows).map(([w, v]) => `<tr><td>${w === 'expanding' ? 'Expanding' : (+w / 12) + ' years'}</td><td class="n">${fmt.s1(v.active.bps)}</td><td class="n">${fmt.s2(v.active.t)}</td><td class="n">${fmt.s3(v.reg12.beta)}</td><td class="n">${fmt.s2(v.reg12.t)}</td></tr>`).join('');
