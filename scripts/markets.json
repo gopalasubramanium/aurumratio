@@ -2,29 +2,209 @@
   "_comment": "Markets the pipeline tries to build from official total-return indices. A market is added to the site only after its series passes the checks in fetch_data.py. The pe / y10 / yReal defaults are dated inputs for the rule's gates; they do not affect the Z-score or the backtest.",
   "gold_csv": "https://raw.githubusercontent.com/datasets/gold-prices/main/data/monthly.csv",
   "markets": [
-    { "key": "IN", "name": "India", "ccy": "INR", "sym": "₹", "locale": "en-IN", "fx": { "fred": "EXINUS", "invert": false }, "fxLabel": "USD/INR", "eqName": "Nifty 50 TRI", "bondName": "India 10Y G-Sec yield",
-      "index": { "source": "niftyindices", "name": "NIFTY 50", "start": "1999-06-30" },
+    {
+      "key": "IN",
+      "name": "India",
+      "ccy": "INR",
+      "sym": "₹",
+      "locale": "en-IN",
+      "fx": {
+        "fred": "EXINUS",
+        "invert": false
+      },
+      "fxLabel": "USD/INR",
+      "eqName": "Nifty 50 TRI",
+      "bondName": "India 10Y G-Sec yield",
+      "index": {
+        "source": "niftyindices",
+        "name": "NIFTY 50",
+        "start": "1999-06-30",
+        "expect_growth_pct": [
+          8,
+          22
+        ]
+      },
       "eqNote": "Nifty 50 Total Returns Index from NSE Indices (niftyindices.com), daily values averaged by month.",
-      "defaults": { "pe": 20.55, "peNote": "Nifty 50 trailing P/E, NSE Indices, 18 November 2026", "y10": 7.20, "y10Note": "about 7.20%, 11 November 2026", "yReal": 2.88, "yRealNote": "US 10-year TIPS yield, FRED series DFII10, 19 November 2026" } },
-    { "key": "US88", "name": "United States (official index)", "ccy": "USD", "sym": "$", "locale": "en-US", "fx": null, "fxLabel": "FX (fixed at 1 for USD)", "eqName": "S&P 500 Total Return", "bondName": "US 10Y Treasury yield",
-      "index": { "source": "yahoo", "ticker": "^SP500TR", "start": "1988-01-01" },
+      "defaults": {
+        "pe": 20.55,
+        "peNote": "Nifty 50 trailing P/E, NSE Indices, 18 November 2026",
+        "y10": 7.2,
+        "y10Note": "about 7.20%, 11 November 2026",
+        "yReal": 2.88,
+        "yRealNote": "US 10-year TIPS yield, FRED series DFII10, 19 November 2026"
+      },
+      "fallbacks": [
+        {
+          "source": "msci",
+          "code": "935600",
+          "currency": "INR",
+          "variant": "NETR",
+          "expect_growth_pct": [
+            8,
+            22
+          ],
+          "eqName": "MSCI India net total return",
+          "eqNote": "MSCI India Index, net total return, from MSCI's public index-level service, daily values averaged by month. The Nifty 50 Total Returns Index is the first choice for India, but the NSE Indices site did not answer the automated request."
+        }
+      ]
+    },
+    {
+      "key": "US88",
+      "name": "United States (official index)",
+      "ccy": "USD",
+      "sym": "$",
+      "locale": "en-US",
+      "fx": null,
+      "fxLabel": "FX (fixed at 1 for USD)",
+      "eqName": "S&P 500 Total Return",
+      "bondName": "US 10Y Treasury yield",
+      "index": {
+        "source": "yahoo",
+        "ticker": "^SP500TR",
+        "start": "1988-01-01",
+        "expect_growth_pct": [
+          8,
+          14
+        ]
+      },
       "eqNote": "S&P 500 Total Return Index (^SP500TR) from Yahoo Finance, daily closes averaged by month.",
-      "defaults": { "pe": 25.4, "peNote": "S&P 500 trailing 12-month P/E as reported by FactSet, early November 2026", "y10": 5.04, "y10Note": "FRED series DGS10, 19 November 2026", "yReal": 2.88, "yRealNote": "US 10-year TIPS yield, FRED series DFII10, 19 November 2026" } },
-    { "key": "GL", "name": "World", "ccy": "USD", "sym": "$", "locale": "en-US", "fx": null, "fxLabel": "FX (fixed at 1 for USD)", "eqName": "MSCI ACWI net total return", "bondName": "US 10Y Treasury yield",
-      "index": { "source": "msci", "code": "892400", "currency": "USD", "variant": "NETR" },
+      "defaults": {
+        "pe": 25.4,
+        "peNote": "S&P 500 trailing 12-month P/E as reported by FactSet, early November 2026",
+        "y10": 5.04,
+        "y10Note": "FRED series DGS10, 19 November 2026",
+        "yReal": 2.88,
+        "yRealNote": "US 10-year TIPS yield, FRED series DFII10, 19 November 2026"
+      }
+    },
+    {
+      "key": "GL",
+      "name": "World",
+      "ccy": "USD",
+      "sym": "$",
+      "locale": "en-US",
+      "fx": null,
+      "fxLabel": "FX (fixed at 1 for USD)",
+      "eqName": "MSCI ACWI net total return",
+      "bondName": "US 10Y Treasury yield",
+      "index": {
+        "source": "msci",
+        "code": "892400",
+        "currency": "USD",
+        "variant": "NETR",
+        "expect_growth_pct": [
+          3,
+          12
+        ]
+      },
       "eqNote": "MSCI ACWI Index, net total return in US dollars, from MSCI's public index-level service, daily values averaged by month.",
-      "defaults": { "pe": 21.35, "peNote": "MSCI ACWI trailing P/E, MSCI, 30 September 2026", "y10": 5.04, "y10Note": "FRED series DGS10, 19 November 2026", "yReal": 2.88, "yRealNote": "US 10-year TIPS yield, FRED series DFII10, 19 November 2026" } },
-    { "key": "EU", "name": "Euro area", "ccy": "EUR", "sym": "€", "locale": "en-IE", "fx": { "fred": "EXUSEU", "invert": true }, "fxLabel": "USD/EUR (euros per dollar)", "eqName": "MSCI EMU net total return", "bondName": "10Y Bund yield",
-      "index": { "source": "msci", "code": "106400", "currency": "EUR", "variant": "NETR" },
+      "defaults": {
+        "pe": 21.35,
+        "peNote": "MSCI ACWI trailing P/E, MSCI, 30 September 2026",
+        "y10": 5.04,
+        "y10Note": "FRED series DGS10, 19 November 2026",
+        "yReal": 2.88,
+        "yRealNote": "US 10-year TIPS yield, FRED series DFII10, 19 November 2026"
+      }
+    },
+    {
+      "key": "EU",
+      "name": "Euro area",
+      "ccy": "EUR",
+      "sym": "€",
+      "locale": "en-IE",
+      "fx": {
+        "fred": "EXUSEU",
+        "invert": true
+      },
+      "fxLabel": "USD/EUR (euros per dollar)",
+      "eqName": "MSCI EMU net total return",
+      "bondName": "10Y Bund yield",
+      "index": {
+        "source": "msci",
+        "code": "106400",
+        "currency": "EUR",
+        "variant": "NETR",
+        "expect_growth_pct": [
+          1,
+          11
+        ]
+      },
       "eqNote": "MSCI EMU Index, net total return in euros, from MSCI's public index-level service, daily values averaged by month.",
-      "defaults": { "pe": 18.9, "peNote": "Europe broad-market trailing P/E, Siblis Research, October 2026; replace with a euro-area figure you trust", "y10": 3.25, "y10Note": "about 3.25%, mid-November 2026", "yReal": 2.88, "yRealNote": "US 10-year TIPS yield, FRED series DFII10, 19 November 2026" } },
-    { "key": "UK", "name": "United Kingdom", "ccy": "GBP", "sym": "£", "locale": "en-GB", "fx": { "fred": "EXUSUK", "invert": true }, "fxLabel": "USD/GBP (pounds per dollar)", "eqName": "MSCI United Kingdom net total return", "bondName": "UK 10Y Gilt yield",
-      "index": { "source": "msci", "code": "982600", "currency": "GBP", "variant": "NETR" },
+      "defaults": {
+        "pe": 18.9,
+        "peNote": "Europe broad-market trailing P/E, Siblis Research, October 2026; replace with a euro-area figure you trust",
+        "y10": 3.25,
+        "y10Note": "about 3.25%, mid-November 2026",
+        "yReal": 2.88,
+        "yRealNote": "US 10-year TIPS yield, FRED series DFII10, 19 November 2026"
+      }
+    },
+    {
+      "key": "UK",
+      "name": "United Kingdom",
+      "ccy": "GBP",
+      "sym": "£",
+      "locale": "en-GB",
+      "fx": {
+        "fred": "EXUSUK",
+        "invert": true
+      },
+      "fxLabel": "USD/GBP (pounds per dollar)",
+      "eqName": "MSCI United Kingdom net total return",
+      "bondName": "UK 10Y Gilt yield",
+      "index": {
+        "source": "msci",
+        "code": "982600",
+        "currency": "GBP",
+        "variant": "NETR",
+        "expect_growth_pct": [
+          2,
+          11
+        ]
+      },
       "eqNote": "MSCI United Kingdom Index, net total return in sterling, from MSCI's public index-level service, daily values averaged by month.",
-      "defaults": { "pe": 14.73, "peNote": "FTSE 100 trailing P/E, Siblis Research, 30 September 2026", "y10": 5.35, "y10Note": "about 5.35%, 16 November 2026", "yReal": 2.88, "yRealNote": "US 10-year TIPS yield, FRED series DFII10, 19 November 2026" } },
-    { "key": "SG", "name": "Singapore", "ccy": "SGD", "sym": "S$", "locale": "en-SG", "fx": { "fred": "EXSIUS", "invert": false }, "fxLabel": "USD/SGD", "eqName": "MSCI Singapore net total return", "bondName": "Singapore 10Y SGS yield",
-      "index": { "source": "msci", "code": "970200", "currency": "SGD", "variant": "NETR" },
+      "defaults": {
+        "pe": 14.73,
+        "peNote": "FTSE 100 trailing P/E, Siblis Research, 30 September 2026",
+        "y10": 5.35,
+        "y10Note": "about 5.35%, 16 November 2026",
+        "yReal": 2.88,
+        "yRealNote": "US 10-year TIPS yield, FRED series DFII10, 19 November 2026"
+      }
+    },
+    {
+      "key": "SG",
+      "name": "Singapore",
+      "ccy": "SGD",
+      "sym": "S$",
+      "locale": "en-SG",
+      "fx": {
+        "fred": "EXSIUS",
+        "invert": false
+      },
+      "fxLabel": "USD/SGD",
+      "eqName": "MSCI Singapore net total return",
+      "bondName": "Singapore 10Y SGS yield",
+      "index": {
+        "source": "msci",
+        "code": "970200",
+        "currency": "SGD",
+        "variant": "NETR",
+        "expect_growth_pct": [
+          1,
+          12
+        ]
+      },
       "eqNote": "MSCI Singapore Index, net total return in Singapore dollars, from MSCI's public index-level service, daily values averaged by month.",
-      "defaults": { "pe": 20.28, "peNote": "MSCI Singapore trailing P/E, MSCI factsheet, 31 August 2026", "y10": 2.29, "y10Note": "AsianBondsOnline, 18 November 2026", "yReal": 2.88, "yRealNote": "US 10-year TIPS yield, FRED series DFII10, 19 November 2026" } }
+      "defaults": {
+        "pe": 20.28,
+        "peNote": "MSCI Singapore trailing P/E, MSCI factsheet, 31 August 2026",
+        "y10": 2.29,
+        "y10Note": "AsianBondsOnline, 18 November 2026",
+        "yReal": 2.88,
+        "yRealNote": "US 10-year TIPS yield, FRED series DFII10, 19 November 2026"
+      }
+    }
   ]
 }

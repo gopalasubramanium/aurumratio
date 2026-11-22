@@ -52,15 +52,16 @@ def index_yahoo(spec):
     if h.empty: raise RuntimeError('yfinance returned no rows for ' + spec['ticker'])
     s = h['Close']; s.index = s.index.tz_localize(None); return monthly_mean(s)
 
-def index_msci(spec):
-    out = []
+def index_msci(spec, currency=None):
+    out = []; cur = currency or spec['currency']
     for y0 in range(1997, TODAY.year + 1, 5):                         # the service rejects dates before 1997
         a, b = f'{y0}0101', min(dt.date(y0 + 4, 12, 31), TODAY).strftime('%Y%m%d')
         url = ('https://app2.msci.com/products/service/index/indexmaster/getLevelDataForGraph'
-               f"?currency_symbol={spec['currency']}&index_variant={spec['variant']}&start_date={a}&end_date={b}&data_frequency=DAILY&index_codes={spec['code']}")
+               f"?currency_symbol={cur}&index_variant={spec['variant']}&start_date={a}&end_date={b}&data_frequency=DAILY&index_codes={spec['code']}")
         j = get(url).json()
         if 'error_message' in j: raise RuntimeError('MSCI: ' + str(j['error_message']))
-        out += j['indexes']['INDEX_LEVELS']; time.sleep(1)
+        out += (j.get('indexes') or {}).get('INDEX_LEVELS') or []; time.sleep(1)
+    if not out: raise RuntimeError(f"MSCI returned no levels for index {spec['code']} in {cur}")
     s = pd.Series({pd.to_datetime(str(r['calc_date']), format='%Y%m%d'): float(r['level_eod']) for r in out}).sort_index()
     return monthly_mean(s)
 
@@ -89,24 +90,45 @@ def check(df, key):
     jump = df['tri'].pct_change().abs().max()
     if jump > 0.45: raise RuntimeError(f'{key}: index moved {jump:.0%} in one month; refusing')
 
+def index_series(spec, fx):
+    """Monthly index in local currency, plus a note when it had to be converted."""
+    if spec['source'] == 'msci' and spec['currency'] != 'USD':
+        try: return index_msci(spec), ''
+        except RuntimeError:  # some currencies are not served; take the US-dollar level and convert at the same monthly rate used for gold
+            usd = index_msci(spec, 'USD'); return (usd * fx).dropna(), ' The service does not give this level in local currency, so the US-dollar level is converted at the Federal Reserve monthly average exchange rate.'
+    return SOURCES[spec['source']](spec), ''
+
+def plausible(tri, spec, key):
+    """A wrong index code would still return a clean series. Check the growth rate against a broad expected range."""
+    lo, hi = spec.get('expect_growth_pct', [-5, 30]); years = (len(tri) - 1) / 12
+    g = ((tri.iloc[-1] / tri.iloc[0]) ** (1 / years) - 1) * 100
+    if not lo <= g <= hi: raise RuntimeError(f'{key}: index grew {g:.1f}% a year; expected {lo} to {hi}. Wrong index?')
+
 def build_market(m, gold):
-    tri = SOURCES[m['index']['source']](m['index'])
     if m['fx']:
         fx = fred_monthly(m['fx']['fred']); fx = 1 / fx if m['fx']['invert'] else fx
-    else: fx = pd.Series(1.0, index=tri.index)
-    df = pd.concat({'gold_usd': gold, 'fx': fx, 'tri': tri}, axis=1).dropna()
-    check(df, m['key']); df.index = df.index.strftime('%Y-%m'); df.index.name = 'date'
+    else: fx = None
+    used, last = None, None
+    for spec in [m['index']] + m.get('fallbacks', []):
+        try:
+            tri, note = index_series(spec, fx); df = pd.concat({'gold_usd': gold, 'fx': fx if fx is not None else pd.Series(1.0, index=tri.index), 'tri': tri}, axis=1).dropna()
+            check(df, m['key']); plausible(df['tri'], spec, m['key']); used = (spec, note); break
+        except Exception as e:  # noqa: BLE001 - try the next source
+            last = e
+    if used is None: raise last
+    df.index = df.index.strftime('%Y-%m'); df.index.name = 'date'
     df['tri'] = df['tri'] / df['tri'].iloc[0]  # store a rebased series (first month = 1), not the publisher's index levels
-    return df.round({'gold_usd': 3, 'fx': 6, 'tri': 6})
+    names = {k: used[0].get(k, m[k]) for k in ('eqName', 'eqNote')}; names['eqNote'] += used[1]
+    return df.round({'gold_usd': 3, 'fx': 6, 'tri': 6}), names
 
 def main(only):
     gold = gold_usd(); manifest_path = ROOT / 'data' / 'manifest.json'; manifest = json.loads(manifest_path.read_text(encoding='utf-8')); done, failed = [], []
     for m in CFG['markets']:
         if only and m['key'] not in only: continue
         try:
-            df = build_market(m, gold); f = f"{m['key'].lower()}.csv"; df.to_csv(ROOT / 'data' / 'markets' / f)
+            df, names = build_market(m, gold); f = f"{m['key'].lower()}.csv"; df.to_csv(ROOT / 'data' / 'markets' / f)
             entry = {k: m[k] for k in ('key', 'name', 'ccy', 'sym', 'locale', 'fxLabel', 'eqName', 'bondName', 'eqNote', 'defaults')}
-            entry.update(file=f, results=f"{m['key'].lower()}.json", fx=bool(m['fx']), freq='monthly averages',
+            entry.update(names); entry.update(file=f, results=f"{m['key'].lower()}.json", fx=bool(m['fx']), freq='monthly averages',
                          goldNote='World Bank Commodity Price Data, monthly average gold price in US dollars per troy ounce, converted at the Federal Reserve monthly average exchange rate.' if m['fx'] else 'World Bank Commodity Price Data, monthly average gold price in US dollars per troy ounce.')
             manifest['markets'] = [x for x in manifest['markets'] if x['key'] != m['key']] + [entry]; done.append(f"{m['key']} {df.index[0]}..{df.index[-1]} ({len(df)} months)")
         except Exception as e:  # noqa: BLE001 - one market failing must not stop the others

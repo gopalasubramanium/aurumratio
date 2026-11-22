@@ -41,6 +41,28 @@ const afterRows = us.after.map(b => `<tr><td>${b.z}</td><td class="n">${b.n}</td
 const portRows = Object.entries(us.portfolios).map(([k, v]) => `<tr><td>${k[0].toUpperCase() + k.slice(1)}</td><td class="n">${fmt.d2(v.cagr)}</td><td class="n">${fmt.d2(v.vol)}</td><td class="n">${fmt.d2(v.ret_per_vol)}</td><td class="n">${fmt.d1(v.maxdd)}</td></tr>`).join('');
 Object.assign(calc, { decadeRows, windowRows, predRows, afterRows, portRows });
 
+// Text that depends on which markets are built in. It is generated, so the wording cannot fall behind the data.
+{
+  const others = markets.filter(m => m.key !== 'US'), ymText = v => fmt.ym(v), list = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
+  const wanted = JSON.parse(r('scripts/markets.json')).markets, missing = wanted.filter(w => !others.some(o => o.key === w.key)).map(w => w.name), hasIN = others.some(o => o.key === 'IN');
+  const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  calc.india_note = hasIN ? 'It matters most for India, where import duty on gold has been changed many times.' : 'It matters most for India, which this page does not yet cover with built-in index data.';
+  calc.markets_faq = !others.length
+    ? 'Not yet with built-in data. The United States has the longest clean record, so the test was run there first. A pipeline to add published total-return indices for India (Nifty 50 TRI), the world index, the euro area, the United Kingdom and Singapore is in the repository, and results will appear here as each is verified. In the meantime you can paste your own series for any market and the page will run the same tests on it.'
+    : 'The market menu at the top of the page has ' + list(others.map(o => esc(o.name) + ' (' + esc(o.eqName) + ', from ' + ymText(o.dates[0]) + ')')) + ', alongside the long United States series. Each uses a published total-return index and runs through the same tests. These histories are much shorter than the United States one, so their results are less certain.' + (missing.length ? ' Not included yet: ' + list(missing.map(esc)) + ', because the publisher’s site did not answer the automated request.' : '') + ' You can also paste your own series for any market.';
+  const sig = o => o.results.simulation && o.results.simulation.tilt_p_two_sided < 0.05, neg = others.filter(o => o.results.tilt.active.bps < 0).length, nsig = others.filter(sig).length;
+  const word = n => ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'][n] || String(n);
+  calc.one_country = !others.length
+    ? 'The United States has the longest clean record. Other markets add exchange-rate movements to the gold leg, and the result may differ. The same code is set up to run on published total-return indices for India, the United Kingdom, the euro area, Singapore and the world index as that data is added.'
+    : 'The main test is on United States data. Section 5.9 reports the same test on ' + word(others.length) + ' shorter series from other index providers. Those samples begin between ' + others.map(o => +o.dates[0].slice(0, 4)).sort()[0] + ' and ' + others.map(o => +o.dates[0].slice(0, 4)).sort().pop() + ', which is too short to settle much on their own.';
+  calc.other_markets = !others.length
+    ? '<p>No other market is included in this version. The same script is set up to run on published total-return indices for other markets as that data is added.</p>'
+    : '<p>The same script was run, unchanged, on ' + word(others.length) + ' further series built from published total-return indices, with gold converted at Federal Reserve monthly average exchange rates. These samples are much shorter than the main one, and the rule’s parameters were not adjusted for any of them. Of the ' + word(others.length) + ', ' + word(neg) + ' show a negative tilt, and ' + word(nsig) + (nsig < 2 ? ' is' : ' are') + ' significant at the 5% level on the simulated p-value.</p>' +
+      '<table><caption>Table 6. The rule on other series. Tilt is in basis points a year against a constant 10% in gold, acting one month after each reading.</caption><thead><tr><th>Series</th><th>Tilt tested from</th><th class="n">Months</th><th class="n">Tilt</th><th class="n">t</th><th class="n">Simulated p</th><th class="n">12-month slope</th><th class="n">Slope p</th></tr></thead><tbody>' +
+      others.map(o => { const R = o.results, t = R.tilt.active, b = R.predictive['12'].full, sm = R.simulation || {}; return '<tr><td>' + esc(o.name) + ': ' + esc(o.eqName) + '</td><td>' + ymText(R.first_signal) + '</td><td class="n">' + t.n + '</td><td class="n">' + fmt.s1(t.bps) + '</td><td class="n">' + fmt.s2(t.t) + '</td><td class="n">' + (sm.tilt_p_two_sided != null ? fmt.d3(sm.tilt_p_two_sided) : '—') + '</td><td class="n">' + fmt.s3(b.beta) + '</td><td class="n">' + (sm.slope_p_two_sided != null ? fmt.d3(sm.slope_p_two_sided) : '—') + '</td></tr>'; }).join('') +
+      '</tbody></table><p>These series overlap heavily with one another and with the last part of the United States sample, so they are not independent confirmations. They are reported so that a reader can see the rule was not tested on one market alone.</p>';
+}
+
 // The prose states directions and significance in words. If fresh data ever contradicts those words, stop: the copy has to be rewritten by a person first.
 {
   const P = us.portfolios, eq = P['equity only'], st = P['static 10% gold'], rl = P['rule (5–15%)'], g2 = us.gate2, sim = us.simulation, t = us.tilt, sig = x => Math.abs(x) >= 1.96;

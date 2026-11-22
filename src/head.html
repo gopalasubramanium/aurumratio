@@ -182,7 +182,7 @@
     </details>
     <details>
       <summary>Strip out import duties and local premiums <span class="verdict-tag ok">Sound by construction</span></summary>
-      <div class="body"><p>Local retail gold prices carry duties, taxes and jewellers' premiums that change by government order. The page rebuilds a clean local price from the dollar spot price, the exchange rate and the troy-ounce conversion (31.1034768 grams), so none of that enters. This is arithmetic, not a finding. It matters most for India, which this page does not yet cover with built-in index data.</p></div>
+      <div class="body"><p>Local retail gold prices carry duties, taxes and jewellers' premiums that change by government order. The page rebuilds a clean local price from the dollar spot price, the exchange rate and the troy-ounce conversion (31.1034768 grams), so none of that enters. This is arithmetic, not a finding. {{calc.india_note}}</p></div>
     </details>
     <details>
       <summary>Measure against a rolling window because regimes shift <span class="verdict-tag mid">True, and it is the problem</span></summary>
@@ -218,7 +218,7 @@
     <details class="q"><summary>Where does the data come from, and can I check it?</summary>
       <p>The built-in series are World Bank gold prices and Robert Shiller's S&amp;P Composite data, taken from copies that third parties republish on GitHub under a public-domain dedication, with recent S&amp;P months filled in from FRED. The original publishers set their own terms, and those are listed under “Data and its limits”. The scripts that fetch them, the script that runs every test and the output files are in the public repository. You can also download the series from this page, or load your own.</p></details>
     <details class="q"><summary>Does this cover India, the UK or other markets?</summary>
-      <p>Not yet with built-in data. The United States has the longest clean record, so the test was run there first. A pipeline to add published total-return indices for India (Nifty 50 TRI), the world index, the euro area, the United Kingdom and Singapore is in the repository, and results will appear here as each is verified. In the meantime you can paste your own series for any market and the page will run the same tests on it.</p></details>
+      <p>{{calc.markets_faq}}</p></details>
   </section>
 
   <section aria-labelledby="h-prov" class="claims">
